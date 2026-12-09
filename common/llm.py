@@ -176,9 +176,10 @@ class FakeLLM:
         return normalize(np.array([_hash_vector(t) for t in texts], dtype=np.float32))
 
 
-def fake_tool_call(name: str, call_id: str | None = None, text: str | None = None, **arguments) -> LLMResponse:
-    """Test helper: an LLMResponse in which the model asks for one tool."""
-    return LLMResponse(text=text, tool_calls=[ToolCall(call_id or f"call_{name}", name, json.dumps(arguments))])
+def fake_tool_call(name: str, *, call_id: str | None = None, thought: str | None = None, **arguments) -> LLMResponse:
+    """Test helper: an LLMResponse in which the model asks for one tool (optionally with a thought).
+    Every other keyword becomes a tool argument, e.g. fake_tool_call("add", a=1, b=2)."""
+    return LLMResponse(text=thought, tool_calls=[ToolCall(call_id or f"call_{name}", name, json.dumps(arguments))])
 
 
 # --------------------------------------------------------------------------- helpers
