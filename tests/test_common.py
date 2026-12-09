@@ -138,3 +138,15 @@ def test_provider_extra_content_is_echoed_back_in_history():
     signed = LLMResponse(tool_calls=[ToolCall("c1", "add", '{"a":1,"b":2}', {"google": {"thought_signature": "sig"}})])
     message = signed.as_message()
     assert message["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig"}}
+
+
+def test_clean_schema_keeps_a_field_named_title():
+    """Regression: a FIELD called "title" must survive (only cosmetic titles are dropped)."""
+    class Note(BaseModel):
+        title: str
+        body: str
+
+    schema = llm_schema(Note)
+    assert "title" not in schema
+    assert set(schema["properties"]) == {"title", "body"}
+    assert "title" not in schema["properties"]["title"]
