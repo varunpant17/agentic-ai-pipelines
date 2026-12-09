@@ -1,0 +1,133 @@
+"""Tests for the shared building blocks. All offline: they use FakeLLM, never the network."""
+import json
+
+import pytest
+from pydantic import BaseModel, Field
+
+from common.agent import run_tool_loop
+from common.llm import FakeLLM, LLMResponse, ToolCall, fake_tool_call
+from common.schema import llm_schema
+from common.structured import StructuredOutputError, extract_json, generate
+from common.tools import Tool, ToolRegistry
+
+
+class AddArgs(BaseModel):
+    a: float = Field(description="first number")
+    b: float = Field(description="second number")
+
+
+def add(a: float, b: float) -> float:
+    return a + b
+
+
+def boom() -> None:
+    raise RuntimeError("tool crashed")
+
+
+class NoArgs(BaseModel):
+    pass
+
+
+REGISTRY = ToolRegistry([
+    Tool("add", "Add two numbers.", AddArgs, add),
+    Tool("boom", "Always fails.", NoArgs, boom),
+])
+
+
+# ---------------------------------------------------------------- schema
+class Inner(BaseModel):
+    x: int
+
+
+class Outer(BaseModel):
+    items: list[Inner]
+
+
+def test_llm_schema_removes_titles_and_inlines_refs():
+    schema = llm_schema(Outer)
+    text = json.dumps(schema)
+    assert "title" not in text and "$ref" not in text and "$defs" not in text
+    assert schema["properties"]["items"]["items"]["properties"]["x"]["type"] == "integer"
+
+
+# ---------------------------------------------------------------- tools
+def test_tool_registry_runs_valid_call():
+    assert REGISTRY.execute("add", '{"a": 2, "b": 3}') == {"result": 5.0}
+
+
+@pytest.mark.parametrize("name, args, expected_error", [
+    ("nope", "{}", "unknown tool"),
+    ("add", "{not json", "not valid JSON"),
+    ("add", '{"a": "two", "b": 3}', "invalid arguments"),
+    ("boom", "{}", "RuntimeError: tool crashed"),
+])
+def test_tool_registry_turns_every_failure_into_an_error_dict(name, args, expected_error):
+    result = REGISTRY.execute(name, args)
+    assert expected_error in result["error"]
+
+
+def test_tool_schema_is_openai_format():
+    schema = REGISTRY.schemas()[0]
+    assert schema["type"] == "function"
+    assert schema["function"]["parameters"]["required"] == ["a", "b"]
+
+
+# ---------------------------------------------------------------- structured output
+class Verdict(BaseModel):
+    ok: bool
+    reason: str
+
+
+def test_extract_json_strips_fences_and_prose():
+    assert json.loads(extract_json('Sure! ```json\n{"ok": true}\n``` done')) == {"ok": True}
+
+
+def test_generate_retries_with_error_feedback():
+    llm = FakeLLM(["not json at all", '{"ok": true, "reason": "fine"}'])
+    verdict = generate(llm, [{"role": "user", "content": "judge"}], Verdict)
+    assert verdict == Verdict(ok=True, reason="fine")
+    assert "invalid" in llm.requests[1]["messages"][-1]["content"]  # the error was fed back
+
+
+def test_generate_gives_up_after_retries():
+    with pytest.raises(StructuredOutputError):
+        generate(FakeLLM(["bad"] * 3), [{"role": "user", "content": "x"}], Verdict, retries=2)
+
+
+# ---------------------------------------------------------------- agent loop
+def test_loop_runs_tool_then_answers():
+    llm = FakeLLM([fake_tool_call("add", a=2, b=3), "The answer is 5."])
+    result = run_tool_loop(llm, [{"role": "user", "content": "2+3?"}], REGISTRY)
+    assert result.answer == "The answer is 5."
+    assert result.stop_reason == "answered"
+    assert result.tools_used == ["add"]
+    # history: user, assistant(tool call), tool result, assistant(answer)
+    assert [m["role"] for m in result.messages] == ["user", "assistant", "tool", "assistant"]
+
+
+def test_loop_records_parallel_tool_calls_in_one_assistant_message():
+    two_calls = LLMResponse(tool_calls=[ToolCall("c1", "add", '{"a":1,"b":1}'), ToolCall("c2", "add", '{"a":2,"b":2}')])
+    result = run_tool_loop(FakeLLM([two_calls, "done"]), [{"role": "user", "content": "x"}], REGISTRY)
+    assistant = result.messages[1]
+    assert len(assistant["tool_calls"]) == 2
+    assert [m["role"] for m in result.messages] == ["user", "assistant", "tool", "tool", "assistant"]
+
+
+def test_loop_stops_at_max_steps():
+    llm = FakeLLM(responder=lambda *_: fake_tool_call("add", a=1, b=1))  # never answers
+    result = run_tool_loop(llm, [{"role": "user", "content": "x"}], REGISTRY, max_steps=3)
+    assert result.stop_reason == "max_steps" and result.answer is None
+    assert len(llm.requests) == 3
+
+
+def test_before_tool_hook_can_block():
+    llm = FakeLLM([fake_tool_call("add", a=1, b=1), "ok"])
+    result = run_tool_loop(llm, [{"role": "user", "content": "x"}], REGISTRY,
+                           before_tool=lambda name, args: (False, "not today"))
+    assert "blocked by policy: not today" in result.steps[0].result["error"]
+
+
+# ---------------------------------------------------------------- fake embeddings
+def test_fake_embeddings_are_similar_for_shared_words():
+    v = FakeLLM().embed(["refund policy for orders", "orders refund", "weather in pune"])
+    assert v[0] @ v[1] > v[0] @ v[2]

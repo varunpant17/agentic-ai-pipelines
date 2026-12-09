@@ -1,0 +1,10 @@
+# Runtime
+openai>=1.40          # OpenAI-format client, pointed at Gemini's OpenAI-compatible endpoint
+python-dotenv>=1.0    # reads .env
+pydantic>=2.0         # tool arguments, structured output, validation
+numpy>=1.26           # embeddings math (RAG and memory projects)
+mcp>=1.10             # Model Context Protocol (project 04)
+langgraph>=1.0        # graph orchestration (project 12)
+
+# Development
+pytest>=8.0           # offline tests (they use FakeLLM: no key, no network)

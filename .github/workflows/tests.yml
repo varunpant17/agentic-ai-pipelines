@@ -1,0 +1,15 @@
+# Runs every project's offline tests on each push and pull request.
+# No API key needed: tests use FakeLLM, so CI is free and deterministic.
+name: tests
+on: [push, pull_request]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest

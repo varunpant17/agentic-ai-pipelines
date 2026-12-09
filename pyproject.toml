@@ -1,0 +1,14 @@
+[project]
+name = "agentic-ai-pipelines"
+version = "0.1.0"
+description = "15 small, tested agentic-AI projects, built in learning order"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+# Run from the repo root:  pytest
+pythonpath = ["."]
+testpaths = ["tests", "p01_tool_calling_calculator", "p02_react_task_agent", "p03_plan_and_execute",
+             "p04_mcp_notes_server", "p05_naive_rag", "p06_hybrid_retrieval", "p07_self_rag",
+             "p08_context_compressor", "p09_memory_bot", "p10_writer_critic", "p11_debate_judge",
+             "p12_supervisor_team", "p13_guardrails", "p14_eval_harness", "p15_model_cascade"]
+addopts = "--import-mode=importlib -q"

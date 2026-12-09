@@ -1,0 +1,17 @@
+# Secrets: NEVER commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Generated at runtime
+runs/
+**/output/
+**/storage/
+*.sqlite3
