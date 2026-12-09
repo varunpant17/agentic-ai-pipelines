@@ -92,6 +92,7 @@ class GeminiLLM:
 
         self.settings = settings or get_settings()
         self.model = model or self.settings.model
+        self.embed_model = self.settings.embed_model
         self.usage = UsageTracker()
         self._client = OpenAI(
             base_url=self.settings.base_url,
@@ -132,7 +133,7 @@ class GeminiLLM:
         """Embedding vectors, one row per text, normalised to length 1 (so dot product = cosine similarity)."""
         rows: list[list[float]] = []
         for i in range(0, len(texts), 100):  # the API accepts at most 100 texts per request
-            resp = self._client.embeddings.create(model=self.settings.embed_model, input=texts[i:i + 100])
+            resp = self._client.embeddings.create(model=self.embed_model, input=texts[i:i + 100])
             rows += [d.embedding for d in resp.data]
         return normalize(np.array(rows, dtype=np.float32))
 
@@ -155,6 +156,7 @@ class FakeLLM:
         self.script = list(script or [])
         self.responder = responder
         self.model = model
+        self.embed_model = "fake-hash-embedding"
         self.usage = UsageTracker()
         self.requests: list[dict] = []
 
