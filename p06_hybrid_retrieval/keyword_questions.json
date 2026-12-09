@@ -1,0 +1,17 @@
+[
+  {"id": "k01", "question": "E01", "expected_docs": ["service-and-maintenance.md"]},
+  {"id": "k02", "question": "E03 lever", "expected_docs": ["service-and-maintenance.md"]},
+  {"id": "k03", "question": "VC- number", "expected_docs": ["warranty.md"]},
+  {"id": "k04", "question": "85 Nm", "expected_docs": ["product-lineup.md"]},
+  {"id": "k05", "question": "€149", "expected_docs": ["battery-care.md"]},
+  {"id": "k06", "question": "Rotterdam", "expected_docs": ["shipping.md"]},
+  {"id": "k07", "question": "28 mph", "expected_docs": ["product-lineup.md"]},
+  {"id": "k08", "question": "Portugal", "expected_docs": ["support-and-company.md"]},
+  {"id": "k09", "question": "parcel lockers", "expected_docs": ["shipping.md"]},
+  {"id": "k10", "question": "800 cycles", "expected_docs": ["warranty.md"]},
+  {"id": "k11", "question": "€139", "expected_docs": ["subscription.md"]},
+  {"id": "k12", "question": "340 shops", "expected_docs": ["service-and-maintenance.md"]},
+  {"id": "k13", "question": "Utrecht 2017", "expected_docs": ["support-and-company.md"]},
+  {"id": "k14", "question": "150 mm", "expected_docs": ["product-lineup.md"]},
+  {"id": "k15", "question": "$49", "expected_docs": ["returns-policy.md"]}
+]
