@@ -28,6 +28,9 @@ class ToolCall:
     id: str
     name: str
     arguments: str
+    # Provider data that must be sent back unchanged. Gemini 3+ attaches a "thought signature"
+    # to each tool call and rejects the next request (HTTP 400) if it is missing.
+    extra_content: dict | None = None
 
 
 @dataclass
@@ -44,10 +47,13 @@ class LLMResponse:
         ONE message lists ALL tool calls; then one `tool` message per call follows it."""
         msg: dict[str, Any] = {"role": "assistant", "content": self.text or ""}
         if self.tool_calls:
-            msg["tool_calls"] = [
-                {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.arguments}}
-                for c in self.tool_calls
-            ]
+            msg["tool_calls"] = []
+            for c in self.tool_calls:
+                call: dict[str, Any] = {"id": c.id, "type": "function",
+                                        "function": {"name": c.name, "arguments": c.arguments}}
+                if c.extra_content:
+                    call["extra_content"] = c.extra_content
+                msg["tool_calls"].append(call)
         return msg
 
 
@@ -112,7 +118,9 @@ class GeminiLLM:
         msg = resp.choices[0].message
         result = LLMResponse(
             text=msg.content,
-            tool_calls=[ToolCall(c.id, c.function.name, c.function.arguments or "{}") for c in (msg.tool_calls or [])],
+            tool_calls=[ToolCall(c.id, c.function.name, c.function.arguments or "{}",
+                                 (c.model_extra or {}).get("extra_content"))
+                        for c in (msg.tool_calls or [])],
             input_tokens=getattr(resp.usage, "prompt_tokens", 0) or 0,
             output_tokens=getattr(resp.usage, "completion_tokens", 0) or 0,
             latency_s=time.perf_counter() - started,

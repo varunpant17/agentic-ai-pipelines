@@ -131,3 +131,10 @@ def test_before_tool_hook_can_block():
 def test_fake_embeddings_are_similar_for_shared_words():
     v = FakeLLM().embed(["refund policy for orders", "orders refund", "weather in pune"])
     assert v[0] @ v[1] > v[0] @ v[2]
+
+
+def test_provider_extra_content_is_echoed_back_in_history():
+    # Gemini rejects the next request if a tool call's thought signature is not sent back.
+    signed = LLMResponse(tool_calls=[ToolCall("c1", "add", '{"a":1,"b":2}', {"google": {"thought_signature": "sig"}})])
+    message = signed.as_message()
+    assert message["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig"}}
