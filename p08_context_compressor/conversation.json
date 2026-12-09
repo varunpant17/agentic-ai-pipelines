@@ -1,0 +1,142 @@
+{
+ "turns": [
+  {
+   "user": "Hi, I'm Ravi Menon. I bought a Voltera Cargo K2 last month, order number VC-88231.",
+   "assistant": "Hi Ravi, thanks for the details. I can see your Cargo K2 order VC-88231. How can I help?"
+  },
+  {
+   "user": "Please contact me by email, not phone. I work night shifts and can't take calls.",
+   "assistant": "Noted: email only, no phone calls. What's going on with the bike?"
+  },
+  {
+   "user": "Last week the display showed E03 and the motor stopped.",
+   "assistant": "E03 means a brake sensor is stuck. Squeezing both brake levers firmly a few times usually clears it."
+  },
+  {
+   "user": "Yes, that fixed it. But now the fast charger I bought gets very hot and smells of plastic.",
+   "assistant": "Please stop using that charger right away. A hot charger with a plastic smell is a safety issue."
+  },
+  {
+   "user": "OK, unplugged. Can I get a replacement?",
+   "assistant": "Yes. We agreed: we send you a new fast charger for free, and you return the faulty one with the prepaid label."
+  },
+  {
+   "user": "Great. Please ship it to my home in Utrecht, Oudegracht 12.",
+   "assistant": "Will do: the replacement goes to Oudegracht 12, Utrecht."
+  },
+  {
+   "user": "While I have you: how often should the bike be serviced?",
+   "assistant": "The first service is free at 500 km or 3 months, then every 2,000 km."
+  },
+  {
+   "user": "I've done 430 km already. Where can I book it?",
+   "assistant": "In the Voltera Ride app under Service. You'll reach 500 km soon, so booking now is a good idea."
+  },
+  {
+   "user": "Is there a service partner near Utrecht Centraal?",
+   "assistant": "Yes, there are several partners in Utrecht; the app shows the nearest ones with open slots."
+  },
+  {
+   "user": "How do I update the firmware?",
+   "assistant": "Through the Voltera Ride app over Bluetooth. Keep the bike on and the phone close; it takes about 5 minutes."
+  },
+  {
+   "user": "Done, it says version 4.2 now. My kids love the bike by the way.",
+   "assistant": "Great to hear! The Cargo K2 has room for two child seats."
+  },
+  {
+   "user": "Do I need a special lock for insurance?",
+   "assistant": "If you ever use the Flex subscription, theft cover needs an approved lock. For a bike you own, check your own insurer."
+  },
+  {
+   "user": "Got it. Can the battery stay in the shed over winter?",
+   "assistant": "Better indoors at 40-60% charge, and check it every two months. Cold sheds aren't great for lithium batteries."
+  },
+  {
+   "user": "What's the best tyre pressure for carrying the kids?",
+   "assistant": "Use the upper part of the range printed on the tyre sidewall when carrying heavy loads."
+  },
+  {
+   "user": "Also, the rear light flickers sometimes.",
+   "assistant": "That's often a loose connector. A service partner can check it during the 500 km service."
+  },
+  {
+   "user": "OK I'll mention it then. Is a second battery worth it?",
+   "assistant": "If you ride far: the optional second battery doubles the range to about 160 km."
+  },
+  {
+   "user": "Hmm, maybe later. How long does a normal charge take?",
+   "assistant": "About 4.5 hours with the standard charger, 2.5 hours with the fast charger."
+  },
+  {
+   "user": "Oh wait, important: I'm moving this weekend. Please send the charger to my new address instead: Witte de Withstraat 40, Rotterdam.",
+   "assistant": "Thanks for telling me. The replacement charger now goes to Witte de Withstraat 40, Rotterdam, not to Utrecht."
+  },
+  {
+   "user": "Will the warranty still work after moving?",
+   "assistant": "Yes, the warranty is tied to the bike, not your address. Just update your address in the app."
+  },
+  {
+   "user": "Can I take the bike on the train?",
+   "assistant": "Rules depend on the train operator; cargo bikes are usually too long for trains."
+  },
+  {
+   "user": "Makes sense. What's your support on Saturday?",
+   "assistant": "Saturday 09:00-14:00 CET by chat, email and phone."
+  },
+  {
+   "user": "Good. One more: what does E12 mean if I ever see it?",
+   "assistant": "E12 is a communication error. Hold the power button for 10 seconds and switch on again."
+  },
+  {
+   "user": "Thanks. Is the frame warranty long?",
+   "assistant": "10 years on the frame against manufacturing defects."
+  },
+  {
+   "user": "Perfect. I think that's all for today.",
+   "assistant": "You're welcome, Ravi! Anything else before you go?"
+  }
+ ],
+ "quiz": [
+  {
+   "question": "What is my order number?",
+   "answer_contains": [
+    "88231"
+   ]
+  },
+  {
+   "question": "Which bike do I have?",
+   "answer_contains": [
+    "K2",
+    "Cargo"
+   ]
+  },
+  {
+   "question": "How do I prefer to be contacted?",
+   "answer_contains": [
+    "email",
+    "e-mail"
+   ]
+  },
+  {
+   "question": "Which error code did I have first?",
+   "answer_contains": [
+    "E03"
+   ]
+  },
+  {
+   "question": "What did we agree about the faulty charger?",
+   "answer_contains": [
+    "free",
+    "replacement",
+    "new"
+   ]
+  },
+  {
+   "question": "Where should the replacement charger be sent?",
+   "answer_contains": [
+    "Rotterdam"
+   ]
+  }
+ ]
+}
