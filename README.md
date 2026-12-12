@@ -3,6 +3,8 @@
 15 small, tested projects that build agentic AI from first principles, **in learning order**.
 Each project teaches one concept, runs in a few minutes, and has offline tests.
 
+**New here? Read [GUIDE.md](GUIDE.md)**: every project in one page: what it does, how to run it, what could come next.
+
 Every project uses the same small toolkit in [`common/`](common/), so each folder contains only its own idea.
 
 ## Learning order

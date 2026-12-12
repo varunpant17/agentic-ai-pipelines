@@ -1,0 +1,148 @@
+# Project guide: what each project does, how to run it, and what could come next
+
+A one-page tour of the repo. Each project's own `README.md` goes deeper (how it works, real results,
+exercises, interview questions).
+
+## Before anything
+
+```powershell
+cd agentic-ai-pipelines
+.venv\Scripts\Activate.ps1        # or the venv you installed requirements.txt into
+python -m common                  # setup check: 1 chat + 1 embedding request
+pytest                            # every project's offline tests: free, no internet needed
+```
+
+Run every project **from the repo root** with `python -m <folder name>`. Each run prints its steps and writes
+a trace to `runs/<project>/`.
+
+## Status
+
+| # | Project | Status |
+|---|---|---|
+| 01–06, 08 | see below | ✅ done, tested, on GitHub |
+| 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
+| 09–15 | Memory bot … model cascade | 📋 planned |
+
+---
+
+## Part 1: Agents and tools
+
+### 01 · Tool-calling calculator: `p01_tool_calling_calculator`
+**What it does:** the model gets three tools (`add`, `multiply`, a safe `evaluate`) and solves maths questions
+by calling them in a loop: model → tool call → result → model … → answer.
+```powershell
+python -m p01_tool_calling_calculator "What is 17.5% of 2340, times 3?"
+```
+**Future scope:** let the model call several tools in parallel; add unit conversion; stream the answer.
+
+### 02 · ReAct task agent: `p02_react_task_agent`
+**What it does:** explores a small sample codebase with sandboxed file tools (list, read, search, write)
+and writes a report of every TODO/FIXME. The agent decides its own steps.
+```powershell
+python -m p02_react_task_agent
+python -m p02_react_task_agent "Which file handles refunds, and what is wrong with it?"
+```
+**Future scope:** run it against a real Git repository; add a "run tests" tool inside a container sandbox.
+
+### 03 · Plan-and-execute: `p03_plan_and_execute`
+**What it does:** writes a plan first, executes it step by step, and re-plans when a step fails.
+`--compare` runs it against project 02 on the same task.
+```powershell
+python -m p03_plan_and_execute --compare
+```
+**Future scope:** run independent plan steps in parallel; let a human approve the plan before execution.
+
+### 04 · MCP notes server: `p04_mcp_notes_server`
+**What it does:** a notes app (SQLite) exposed as a **Model Context Protocol** server. The agent discovers
+its tools at startup. The same server also works in Claude Desktop or VS Code.
+```powershell
+python -m p04_mcp_notes_server --inspect    # what the server offers, no LLM
+python -m p04_mcp_notes_server
+```
+**Future scope:** HTTP transport instead of stdio; authentication; store notes in PostgreSQL.
+
+---
+
+## Part 2: RAG (answering from your own documents)
+
+Projects 05–07 use [`data/`](data/): 8 help-centre pages of a made-up e-bike company plus 22 test questions.
+
+### 05 · Naive RAG: `p05_naive_rag`
+**What it does:** chunks the documents, embeds them, finds the chunks most similar to a question, and
+answers only from them, with citations (or "I don't know").
+```powershell
+python -m p05_naive_rag --chunks
+python -m p05_naive_rag "Are brake pads covered by the warranty?"
+python -m p05_naive_rag --eval --answers
+```
+**Future scope:** store the vectors in **PostgreSQL + pgvector** instead of a numpy file (the standard
+production setup); load PDFs and web pages; update the index incrementally when a document changes.
+
+### 06 · Hybrid retrieval: `p06_hybrid_retrieval`
+**What it does:** combines keyword search (BM25, written from scratch) with vector search, merges the two
+rankings (Reciprocal Rank Fusion), optionally re-ranks with the LLM, and measures every method.
+```powershell
+python -m p06_hybrid_retrieval "€139"
+python -m p06_hybrid_retrieval --eval
+```
+**Future scope:** PostgreSQL full-text search (`tsvector`) + pgvector for hybrid search inside one database;
+a dedicated re-ranking model instead of the LLM.
+
+### 07 · Self-correcting RAG: `p07_self_rag` (in progress)
+**What it does:** grades the retrieved chunks, rewrites the question when nothing relevant was found, and
+checks the answer against the sources before returning it.
+```powershell
+python -m p07_self_rag "What is the range of the Trail T7?"
+python -m p07_self_rag --eval
+```
+**Future scope:** decide per question whether retrieval is needed at all; rebuild it as a LangGraph graph.
+
+---
+
+## Part 3: Memory
+
+### 08 · Context compressor: `p08_context_compressor`
+**What it does:** keeps long chats affordable. It compares sending the full chat, only the last few
+messages, or a rolling summary + recent messages, then quizzes the bot on facts from early in the chat.
+```powershell
+python -m p08_context_compressor            # the comparison
+python -m p08_context_compressor --chat     # chat yourself; /memory shows the summary
+```
+**Future scope:** keep critical facts (ids, addresses) in structured fields next to the summary; count
+tokens exactly with the provider's tokenizer.
+
+### 09 · Memory bot: `p09_memory_bot` (planned)
+Remembers a user **between** sessions: a profile of facts plus past events found by similarity, with a
+privacy filter. Storage: JSON files by default, optionally the shared PostgreSQL database (see below).
+
+### 10–15 (planned)
+10 writer–critic reflection · 11 debate with a judge · 12 supervisor team (LangGraph) ·
+13 guardrails · 14 evaluation harness · 15 small/big model cascade.
+
+---
+
+## Shared PostgreSQL database (optional, from project 09 on)
+
+Projects work without it. When a project offers PostgreSQL storage, it reads `DATABASE_URL` from `.env`, and
+its database test runs only when that variable is set. All projects share **one learning database**
+(each uses its own tables). Never point it at a production or another project's database.
+
+Create it once, in PowerShell (PostgreSQL 17 on Windows; use the `postgres` password chosen at install):
+
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -h localhost
+```
+```sql
+CREATE ROLE learner WITH LOGIN PASSWORD 'pick-a-password';
+CREATE DATABASE agentic_pipelines OWNER learner;
+\q
+```
+Then add to `.env` (never to `.env.example`):
+```
+DATABASE_URL=postgresql://learner:pick-a-password@localhost:5432/agentic_pipelines
+```
+Check it: `& "C:\Program Files\PostgreSQL\17\bin\psql.exe" "postgresql://learner:pick-a-password@localhost:5432/agentic_pipelines" -c "select 1"`
+
+**pgvector** (vector search inside PostgreSQL) is not needed here: our data is small, so similarity is
+computed in Python. It's the usual production choice, though, and it's built into most cloud PostgreSQL
+services. On Windows it must be compiled or installed from a prebuilt release, so it's left as future scope.
