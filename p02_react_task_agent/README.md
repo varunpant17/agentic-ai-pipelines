@@ -44,6 +44,20 @@ pytest p02_react_task_agent
 A typical run: ~8 tool calls, ~10k tokens, ~30 s. It lists the folder, searches for TODO and FIXME, reads
 each file for context, then writes the report.
 
+## Fixed later, thanks to project 14's evaluation
+
+Project 14 ran this agent on golden tasks and checked its *trajectory*, not just its answers. It found:
+
+- **Unrequested side effects.** Asked a simple question ("which file has the FIXME?"), the agent answered
+  correctly *and* wrote a report file nobody asked for. Fixed with a prompt rule: write files only when
+  the task asks for one.
+- **A tool-design flaw.** Tasks say "write `output/report.md`", but `write_file` paths were already inside
+  `output/`, so the file landed in `output/output/`. The agent then couldn't confirm its own write
+  (`list_dir` can't see the output folder) and looped until the step limit. Fixed: both path styles work,
+  and the result says "saved: no need to verify".
+
+Lesson: correct answers can hide a bad *path*. Evaluate trajectories too.
+
 ## Key ideas
 
 - **Stopping conditions are a design decision.** This agent stops when it answers, after `MAX_STEPS`, or

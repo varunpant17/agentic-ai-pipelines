@@ -78,3 +78,11 @@ def test_agent_stops_at_max_steps():
     result = run("list forever", llm)
     assert result.stop_reason == "max_steps"
     assert len(llm.requests) == MAX_STEPS
+
+
+def test_output_prefix_is_not_doubled(temp_output):
+    """Regression (found by project 14): "output/report.md" used to land in output/output/report.md."""
+    result = tools.write_file("output/report.md", "hi")
+    assert (temp_output / "report.md").read_text() == "hi"
+    assert not (temp_output / "output").exists()
+    assert result["written"] == "output/report.md"

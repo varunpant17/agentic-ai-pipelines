@@ -93,10 +93,14 @@ class WriteFileArgs(BaseModel):
 
 
 def write_file(path: str, content: str) -> dict:
+    # Tasks say "write output/report.md" while paths here are relative to the output folder: accept both,
+    # or "output/report.md" silently becomes output/output/report.md (a bug found by project 14's evals).
+    path = path.replace("\\", "/").removeprefix("./").removeprefix("output/")
     file = resolve_inside(OUTPUT, path)
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(content, encoding="utf-8")
-    return {"written": f"output/{path}", "chars": len(content)}
+    # A clear confirmation: the agent can't list the output folder, so it must not need to "check".
+    return {"written": f"output/{path}", "chars": len(content), "status": "saved: no need to verify"}
 
 
 TOOLS = ToolRegistry([
@@ -104,6 +108,7 @@ TOOLS = ToolRegistry([
     Tool("search_text", "Find every line containing some text across the workspace (like grep). "
                         "Faster than reading every file.", SearchArgs, search_text),
     Tool("read_file", "Read one workspace file, with line numbers.", ReadFileArgs, read_file),
-    Tool("write_file", "Write a file into the output folder (the ONLY writable place). "
-                       "Use for the final report.", WriteFileArgs, write_file, side_effect=True),
+    Tool("write_file", "Write a file into the output folder (the ONLY writable place), e.g. path "
+                       "'todo_report.md'. Use only when the task asks for a file.", WriteFileArgs, write_file,
+         side_effect=True),
 ])

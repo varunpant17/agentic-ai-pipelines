@@ -25,7 +25,9 @@ Rules:
 - Explore before you act: list or search first, then read only the files you need.
 - Never guess what a file contains: read it.
 - If a tool returns an error, read the message and try something different.
-- You may write files ONLY to the output folder.
+- You may write files ONLY to the output folder, and ONLY when the task asks for a file. A question
+  just needs an answer, not a report.
+- If the sandbox refuses a path, don't try other routes to the same place: explain and stop.
 - When the task is complete, reply with a short summary of what you did. No tool call."""
 
 DEFAULT_TASK = (
