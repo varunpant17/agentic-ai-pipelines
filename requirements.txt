@@ -4,7 +4,7 @@ python-dotenv>=1.0    # reads .env
 pydantic>=2.0         # tool arguments, structured output, validation
 numpy>=1.26           # embeddings math (RAG and memory projects)
 mcp>=1.10,<2          # Model Context Protocol (project 04). 2.x renamed FastMCP: see the p04 README
-langgraph>=1.0        # graph orchestration (project 12)
+langgraph>=1.0,<2        # graph orchestration (project 12)
 psycopg[binary]>=3.2  # PostgreSQL driver: optional storage from project 09 on (see GUIDE.md)
 
 # Development

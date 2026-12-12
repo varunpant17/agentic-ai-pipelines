@@ -1,0 +1,8 @@
+[
+  {"id": "t1", "ticket": "I'm returning my City C3, which cost €2,190. I unpacked it and rode about 40 km. How much money will I get back?", "answer_contains": ["1,971", "1971"]},
+  {"id": "t2", "ticket": "Is your support team open on Saturdays? What times?", "answer_contains": ["09:00", "9:00", "9 am", "9am"]},
+  {"id": "t3", "ticket": "I've been on Voltera Flex with a City C3 for 12 months and want to buy the bike now. How much of what I paid is credited?", "answer_contains": ["414"]},
+  {"id": "t4", "ticket": "My display shows E07 and the motor stopped helping. What should I do?", "answer_contains": ["temperature"]},
+  {"id": "t5", "ticket": "I want to order 2 Fold F1 bikes delivered to Belgium. Do I pay for shipping, and what is the total?", "answer_contains": ["3,380", "3380"]},
+  {"id": "t6", "ticket": "My Flex Cargo K2 was stolen after 5 months. How much will I have paid in total, including the theft excess?", "answer_contains": ["845"]}
+]

@@ -19,9 +19,9 @@ a trace to `runs/<project>/`.
 
 | # | Project | Status |
 |---|---|---|
-| 01–06, 08–11 | see below | ✅ done, tested, on GitHub |
+| 01–06, 08–12 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 12–15 | Supervisor team … model cascade | 📋 planned |
+| 13–15 | Guardrails … model cascade | 📋 planned |
 
 ---
 
@@ -147,8 +147,20 @@ python -m p11_debate_judge --eval
 **Future scope:** a small model as the blind judge; ambiguous questions where the right answer is "unclear";
 track which side invents evidence.
 
-### 12–15 (planned)
-12 supervisor team (LangGraph) · 13 guardrails · 14 evaluation harness · 15 small/big model cascade.
+### 12 · Supervisor team: `p12_supervisor_team`
+**What it does:** a researcher, calculator, writer and reviewer handle customer tickets, connected two ways
+in LangGraph: a supervisor LLM that picks the next worker each step, and a fixed pipeline. `--eval` compares them.
+```powershell
+python -m p12_supervisor_team --id t1
+python -m p12_supervisor_team --eval
+python -m p12_supervisor_team --diagram
+```
+**Future scope:** human approval with LangGraph checkpoints; a rule-based router; parallel workers.
+
+---
+
+## Part 5: Production layers (planned)
+13 guardrails · 14 evaluation harness · 15 small/big model cascade.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 
