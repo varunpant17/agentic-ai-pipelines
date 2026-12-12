@@ -5,6 +5,7 @@ pydantic>=2.0         # tool arguments, structured output, validation
 numpy>=1.26           # embeddings math (RAG and memory projects)
 mcp>=1.10             # Model Context Protocol (project 04)
 langgraph>=1.0        # graph orchestration (project 12)
+psycopg[binary]>=3.2  # PostgreSQL driver: optional storage from project 09 on (see GUIDE.md)
 
 # Development
 pytest>=8.0           # offline tests (they use FakeLLM: no key, no network)
