@@ -150,3 +150,21 @@ def test_clean_schema_keeps_a_field_named_title():
     assert "title" not in schema
     assert set(schema["properties"]) == {"title", "body"}
     assert "title" not in schema["properties"]["title"]
+
+
+def test_cli_hints_match_the_most_specific_error(capsys):
+    import httpx
+    import openai
+
+    from common import cli
+
+    request = httpx.Request("POST", "https://example.invalid")
+    for error, expected in [(openai.APITimeoutError(request=request), "took too long"),
+                            (openai.APIConnectionError(request=request), "internet connection"),
+                            (openai.InternalServerError("x", response=httpx.Response(503, request=request), body=None),
+                             "overloaded")]:
+        def main(error=error):
+            raise error
+        with pytest.raises(SystemExit):
+            cli.run(main)
+        assert expected in capsys.readouterr().out

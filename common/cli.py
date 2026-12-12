@@ -15,8 +15,10 @@ def run(main: Callable[[], int | None]) -> None:
         (openai.PermissionDeniedError, "Gemini rejected the key: check GEMINI_API_KEY in .env"),
         (openai.NotFoundError, "Model not available to your key: change GEMINI_MODEL in .env"),
         (openai.RateLimitError, "Rate limit / quota reached (free tier): wait a minute and run it again"),
-        (openai.APIConnectionError, "Could not reach Gemini: check your internet connection"),
+        (openai.InternalServerError, "Gemini is overloaded or failing (5xx) after several retries: try again in a few minutes"),
+        # APITimeoutError is a SUBCLASS of APIConnectionError, so it must come first or it never matches.
         (openai.APITimeoutError, "Gemini took too long to answer: run it again"),
+        (openai.APIConnectionError, "Could not reach Gemini: check your internet connection"),
     ]
     try:
         code = main()
