@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 import time
 from dataclasses import dataclass, field
@@ -19,6 +20,15 @@ from typing import Any, Callable
 import numpy as np
 
 from common.config import Settings, get_settings
+
+RATE_LIMIT_RETRIES = 3          # extra attempts after a per-minute 429
+RATE_LIMIT_BASE_WAIT_S = 15     # waits ~15, 30, 60 s (half of it random)
+RATE_LIMIT_MAX_WAIT_S = 60
+
+
+def _sleep(seconds: float) -> None:
+    """Indirection so tests can skip real waiting."""
+    time.sleep(seconds)
 
 
 # --------------------------------------------------------------------------- data types
@@ -115,7 +125,7 @@ class GeminiLLM:
                 "json_schema": {"name": "output", "schema": json_schema},
             }
         started = time.perf_counter()
-        resp = self._client.chat.completions.create(**kwargs)
+        resp = self._with_rate_limit_retry(lambda: self._client.chat.completions.create(**kwargs))
         msg = resp.choices[0].message
         result = LLMResponse(
             text=msg.content,
@@ -129,11 +139,32 @@ class GeminiLLM:
         self.usage.add(result)
         return result
 
+    def _with_rate_limit_retry(self, request: Callable[[], Any]) -> Any:
+        """Retry PER-MINUTE rate limits with exponential backoff + jitter; fail fast on DAILY quotas.
+
+        The OpenAI client already retries 429s, but only for a few seconds; a free-tier quota that resets
+        every minute needs longer waits. A daily quota can't be fixed by waiting, so it is raised at once.
+        (The same policy as the AIOS project's llm/resilience.py: only retry what can succeed.)
+        """
+        from openai import RateLimitError
+
+        for attempt in range(RATE_LIMIT_RETRIES + 1):
+            try:
+                return request()
+            except RateLimitError as e:
+                if "PerDay" in str(e) or attempt == RATE_LIMIT_RETRIES:
+                    raise
+                delay = min(RATE_LIMIT_MAX_WAIT_S, RATE_LIMIT_BASE_WAIT_S * 2 ** attempt)
+                delay = delay / 2 + random.uniform(0, delay / 2)       # jitter: callers don't retry in sync
+                print(f"   (rate limited: waiting {delay:.0f}s before retrying)", flush=True)
+                _sleep(delay)
+
     def embed(self, texts: list[str]) -> np.ndarray:
         """Embedding vectors, one row per text, normalised to length 1 (so dot product = cosine similarity)."""
         rows: list[list[float]] = []
         for i in range(0, len(texts), 100):  # the API accepts at most 100 texts per request
-            resp = self._client.embeddings.create(model=self.embed_model, input=texts[i:i + 100])
+            batch = texts[i:i + 100]
+            resp = self._with_rate_limit_retry(lambda: self._client.embeddings.create(model=self.embed_model, input=batch))
             rows += [d.embedding for d in resp.data]
         return normalize(np.array(rows, dtype=np.float32))
 

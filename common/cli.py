@@ -26,6 +26,9 @@ def run(main: Callable[[], int | None]) -> None:
         print("\nStopped.")
         code = 130
     except Exception as e:
+        if isinstance(e, openai.RateLimitError) and "PerDay" in str(e):
+            print("\n❌ The free DAILY Gemini quota is used up: continue tomorrow (or use another model in .env)")
+            raise SystemExit(1) from None
         for error_type, hint in hints:
             if isinstance(e, error_type):
                 print(f"\n❌ {hint or e}")

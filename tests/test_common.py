@@ -168,3 +168,48 @@ def test_cli_hints_match_the_most_specific_error(capsys):
         with pytest.raises(SystemExit):
             cli.run(main)
         assert expected in capsys.readouterr().out
+
+
+def _rate_limit_error(message):
+    import httpx
+    import openai
+
+    request = httpx.Request("POST", "https://example.invalid")
+    return openai.RateLimitError(message, response=httpx.Response(429, request=request), body=None)
+
+
+def test_per_minute_rate_limits_are_retried(monkeypatch):
+    from common import llm as llm_module
+    from common.config import Settings
+
+    waits = []
+    monkeypatch.setattr(llm_module, "_sleep", waits.append)
+    client = llm_module.GeminiLLM(Settings(api_key="test"))
+    attempts = iter([_rate_limit_error("GenerateRequestsPerMinutePerProject"), _rate_limit_error("PerMinute"), "ok"])
+
+    def request():
+        outcome = next(attempts)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    assert client._with_rate_limit_retry(request) == "ok"
+    assert len(waits) == 2 and waits[1] > 0
+
+
+def test_daily_quota_fails_fast(monkeypatch):
+    import openai
+
+    from common import llm as llm_module
+    from common.config import Settings
+
+    waits = []
+    monkeypatch.setattr(llm_module, "_sleep", waits.append)
+    client = llm_module.GeminiLLM(Settings(api_key="test"))
+
+    def request():
+        raise _rate_limit_error("quota GenerateRequestsPerDayPerProjectPerModel-FreeTier exceeded")
+
+    with pytest.raises(openai.RateLimitError):
+        client._with_rate_limit_retry(request)
+    assert waits == []
