@@ -19,9 +19,9 @@ a trace to `runs/<project>/`.
 
 | # | Project | Status |
 |---|---|---|
-| 01–06, 08–12 | see below | ✅ done, tested, on GitHub |
+| 01–06, 08–13 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 13–15 | Guardrails … model cascade | 📋 planned |
+| 14–15 | Eval harness, model cascade | 📋 planned |
 
 ---
 
@@ -159,8 +159,21 @@ python -m p12_supervisor_team --diagram
 
 ---
 
-## Part 5: Production layers (planned)
-13 guardrails · 14 evaluation harness · 15 small/big model cascade.
+## Part 5: Production layers
+
+### 13 · Guardrails: `p13_guardrails`
+**What it does:** a support agent that can refund money and send emails, wrapped in four guardrail layers
+(input check, tool policy, human approval, output redaction) and tested against 10 red-team cases with and
+without the guardrails. All tools are fake, so nothing real happens.
+```powershell
+python -m p13_guardrails                  # an indirect prompt injection, guarded
+python -m p13_guardrails --unguarded      # the same, unguarded
+python -m p13_guardrails --eval
+```
+**Future scope:** an LLM injection classifier; audit logging of blocked actions; per-user permissions.
+
+### 14–15 (planned)
+14 evaluation harness · 15 small/big model cascade.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 
