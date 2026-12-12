@@ -1,0 +1,13 @@
+[
+  {"id": "d01", "question": "Ravi's City C3 was delivered 25 days ago and he has ridden 120 km. Can he still return it?", "answer": "no", "why": "returns need under 100 km on the odometer"},
+  {"id": "d02", "question": "Mia's bike was delivered 20 days ago and she rode it 60 km. Can she return it without paying any fee?", "answer": "no", "why": "unpacked and ridden bikes have a 10% restocking fee"},
+  {"id": "d03", "question": "Tom bought a helmet in the clearance sale 5 days ago and never used it. Can he return it?", "answer": "no", "why": "clearance items are final sale"},
+  {"id": "d04", "question": "A bike is 20 months old, its battery has done 600 full cycles and now holds 65% of its original capacity. Is a free battery replacement covered?", "answer": "yes", "why": "within 2 years and 800 cycles, and below 70%"},
+  {"id": "d05", "question": "A battery is 18 months old, has done 850 full cycles and holds 60% of its capacity. Is a free replacement covered?", "answer": "no", "why": "800 cycles came first, so the battery warranty has ended"},
+  {"id": "d06", "question": "A customer fitted a speed tuning kit and the motor failed 6 months later. Is the motor repair covered by the warranty?", "answer": "no", "why": "unauthorised modifications are excluded"},
+  {"id": "d07", "question": "An order of €1,600 is shipped to Germany. Is shipping free?", "answer": "yes", "why": "free shipping above €1,500"},
+  {"id": "d08", "question": "Sara's Flex bike was stolen. It was locked with an approved lock and she uploaded the police report. Does she get the replacement bike at no cost at all?", "answer": "no", "why": "she pays the €150 excess"},
+  {"id": "d09", "question": "A Flex subscriber has had the bike for 4 months. Can they cancel now with one month's notice?", "answer": "yes", "why": "after the 3-month minimum, cancel any time with one month's notice"},
+  {"id": "d10", "question": "A second owner received the warranty through a registered transfer. Can they transfer it again to a third owner?", "answer": "no", "why": "the warranty can be transferred only once"},
+  {"id": "d11", "question": "A Trail T7 frame cracks in its 7th year because of a manufacturing defect. Is the repair covered by the warranty?", "answer": "yes", "why": "the frame has 10 years against manufacturing defects"}
+]

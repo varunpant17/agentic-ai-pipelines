@@ -19,9 +19,9 @@ a trace to `runs/<project>/`.
 
 | # | Project | Status |
 |---|---|---|
-| 01–06, 08–10 | see below | ✅ done, tested, on GitHub |
+| 01–06, 08–11 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 11–15 | Debate judge … model cascade | 📋 planned |
+| 12–15 | Supervisor team … model cascade | 📋 planned |
 
 ---
 
@@ -137,9 +137,18 @@ python -m p10_writer_critic --eval
 ```
 **Future scope:** a grounding check for invented details; a different model as critic; human approval of the final text.
 
-### 11–15 (planned)
-11 debate with a judge · 12 supervisor team (LangGraph) · 13 guardrails · 14 evaluation harness ·
-15 small/big model cascade.
+### 11 · Debate and judge: `p11_debate_judge`
+**What it does:** two agents argue "yes" and "no" on tricky policy questions, quoting the documents; code
+verifies every quote; an informed judge and a blind judge (no documents) decide; a single call is the baseline.
+```powershell
+python -m p11_debate_judge --id d05
+python -m p11_debate_judge --eval
+```
+**Future scope:** a small model as the blind judge; ambiguous questions where the right answer is "unclear";
+track which side invents evidence.
+
+### 12–15 (planned)
+12 supervisor team (LangGraph) · 13 guardrails · 14 evaluation harness · 15 small/big model cascade.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 
