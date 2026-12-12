@@ -19,9 +19,9 @@ a trace to `runs/<project>/`.
 
 | # | Project | Status |
 |---|---|---|
-| 01–06, 08, 09 | see below | ✅ done, tested, on GitHub |
+| 01–06, 08–10 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 10–15 | Writer–critic … model cascade | 📋 planned |
+| 11–15 | Debate judge … model cascade | 📋 planned |
 
 ---
 
@@ -123,11 +123,23 @@ python -m p09_memory_bot --chat --user me   # chat yourself; /memory /forget <ke
 **Future scope:** pgvector for recall inside the database; importance scores and expiry; run extraction in
 the background after each reply; keep a history of changed facts.
 
-### 10–15 (planned)
-10 writer–critic reflection · 11 debate with a judge · 12 supervisor team (LangGraph) ·
-13 guardrails · 14 evaluation harness · 15 small/big model cascade.
-
 ---
+
+## Part 4: Multi-agent
+
+### 10 · Writer–critic: `p10_writer_critic`
+**What it does:** a writer drafts marketing and support texts, code checks the hard rules (length, required
+facts, banned hype words), a critic scores a rubric and lists fixes, and the writer revises until it passes.
+A blind judge (asked twice, order swapped) compares the first and best drafts.
+```powershell
+python -m p10_writer_critic --task product_blurb
+python -m p10_writer_critic --eval
+```
+**Future scope:** a grounding check for invented details; a different model as critic; human approval of the final text.
+
+### 11–15 (planned)
+11 debate with a judge · 12 supervisor team (LangGraph) · 13 guardrails · 14 evaluation harness ·
+15 small/big model cascade.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 

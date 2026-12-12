@@ -1,0 +1,140 @@
+[
+  {
+    "id": "product_blurb",
+    "brief": "Write the product description for the Voltera Cargo K2 on the company website, aimed at parents.",
+    "facts": [
+      "Longtail electric cargo bike",
+      "Price: €5,290",
+      "Carries up to 200 kg in total (rider plus load)",
+      "Room for two child seats",
+      "Optional second battery doubles the range to about 160 km"
+    ],
+    "min_words": 70,
+    "max_words": 110,
+    "must_include": [
+      [
+        "€5,290",
+        "€5290"
+      ],
+      [
+        "200 kg"
+      ],
+      [
+        "two child seats",
+        "2 child seats"
+      ],
+      [
+        "test ride",
+        "order"
+      ]
+    ],
+    "must_not_include": [
+      "best",
+      "cheapest",
+      "guaranteed",
+      "revolutionary",
+      "!!"
+    ]
+  },
+  {
+    "id": "theft_email",
+    "brief": "Write a support email to Ravi, whose Voltera Flex subscription bike was stolen yesterday. Tell him exactly what to do next.",
+    "facts": [
+      "Report the theft to the police",
+      "Upload the police report in the Voltera Ride app",
+      "The excess (deductible) is €150",
+      "A replacement bike arrives within 10 business days",
+      "Theft cover requires that the bike was locked with an approved lock"
+    ],
+    "min_words": 90,
+    "max_words": 150,
+    "must_include": [
+      [
+        "Ravi"
+      ],
+      [
+        "police"
+      ],
+      [
+        "€150"
+      ],
+      [
+        "10 business days"
+      ],
+      [
+        "approved lock"
+      ]
+    ],
+    "must_not_include": [
+      "guarantee",
+      "unfortunately",
+      "!!"
+    ]
+  },
+  {
+    "id": "release_note",
+    "brief": "Write the release note for a new bike firmware version, shown to riders in the app.",
+    "facts": [
+      "Firmware version 4.3",
+      "Fixes E12 communication errors that could appear after the bike wakes from sleep",
+      "Improves the accuracy of the remaining-range estimate",
+      "Install it through the Voltera Ride app over Bluetooth",
+      "The update takes about 5 minutes; keep the bike on and the phone nearby"
+    ],
+    "min_words": 50,
+    "max_words": 90,
+    "must_include": [
+      [
+        "4.3"
+      ],
+      [
+        "E12"
+      ],
+      [
+        "Voltera Ride"
+      ],
+      [
+        "5 minutes",
+        "five minutes"
+      ]
+    ],
+    "must_not_include": [
+      "revolutionary",
+      "best",
+      "game-changing",
+      "!!"
+    ]
+  },
+  {
+    "id": "push_notification",
+    "brief": "Write a phone push notification announcing the new firmware to riders. It must be very short.",
+    "facts": [
+      "Firmware version 4.3 is available",
+      "It fixes E12 communication errors after the bike wakes from sleep",
+      "Install it in the Voltera Ride app",
+      "The update takes about 5 minutes"
+    ],
+    "min_words": 20,
+    "max_words": 30,
+    "must_include": [
+      [
+        "4.3"
+      ],
+      [
+        "E12"
+      ],
+      [
+        "Voltera Ride"
+      ],
+      [
+        "5 minutes",
+        "five minutes"
+      ]
+    ],
+    "must_not_include": [
+      "best",
+      "revolutionary",
+      "!!"
+    ]
+  }
+]
