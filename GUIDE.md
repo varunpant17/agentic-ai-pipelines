@@ -19,9 +19,9 @@ a trace to `runs/<project>/`.
 
 | # | Project | Status |
 |---|---|---|
-| 01–06, 08–13 | see below | ✅ done, tested, on GitHub |
+| 01–06, 08–14 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 14–15 | Eval harness, model cascade | 📋 planned |
+| 15 | Model cascade | 📋 planned |
 
 ---
 
@@ -172,8 +172,19 @@ python -m p13_guardrails --eval
 ```
 **Future scope:** an LLM injection classifier; audit logging of blocked actions; per-user permissions.
 
-### 14–15 (planned)
-14 evaluation harness · 15 small/big model cascade.
+### 14 · Evaluation harness: `p14_eval_harness`
+**What it does:** runs project 05's RAG and project 02's agent on golden cases, scores each case with small
+evaluators (answer, citations, tools used, step budget, secrets, written files) and an LLM judge, saves a
+baseline in git, and fails (exit code 1) when a change makes a passing case fail.
+```powershell
+python -m p14_eval_harness rag
+python -m p14_eval_harness rag --k 1 --compare     # watch it catch a regression
+python -m p14_eval_harness agent --compare
+```
+**Future scope:** run it in GitHub Actions on every pull request; repeat runs to detect flaky cases.
+
+### 15 (planned)
+15 small/big model cascade.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 

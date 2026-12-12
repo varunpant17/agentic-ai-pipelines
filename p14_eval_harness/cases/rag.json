@@ -1,0 +1,126 @@
+[
+ {
+  "id": "q01",
+  "input": "How many days do I have to return a bike?",
+  "expected": {
+   "expected_docs": [
+    "returns-policy.md"
+   ],
+   "must_contain": [
+    "30"
+   ],
+   "reference": "Bikes can be returned within 30 days of delivery."
+  }
+ },
+ {
+  "id": "q04",
+  "input": "How long is the frame guaranteed?",
+  "expected": {
+   "expected_docs": [
+    "warranty.md"
+   ],
+   "must_contain": [
+    "10 years",
+    "10-year",
+    "ten years"
+   ],
+   "reference": "The frame is guaranteed for 10 years against manufacturing defects."
+  }
+ },
+ {
+  "id": "q05",
+  "input": "Are brake pads covered by the warranty?",
+  "expected": {
+   "expected_docs": [
+    "warranty.md"
+   ],
+   "must_contain": [
+    "not",
+    "n't",
+    "excluded"
+   ],
+   "reference": "No. Brake pads are wear parts and are not covered by the warranty."
+  }
+ },
+ {
+  "id": "q07",
+  "input": "How heavy is the folding bike?",
+  "expected": {
+   "expected_docs": [
+    "product-lineup.md"
+   ],
+   "must_contain": [
+    "16 kg"
+   ],
+   "reference": "The Fold F1 folding bike weighs 16 kg."
+  }
+ },
+ {
+  "id": "q11",
+  "input": "Why can't the bike be sent by plane?",
+  "expected": {
+   "expected_docs": [
+    "shipping.md"
+   ],
+   "must_contain": [
+    "lithium"
+   ],
+   "reference": "Because every bike contains a large lithium-ion battery, which is classified as dangerous goods for air freight."
+  }
+ },
+ {
+  "id": "q14",
+  "input": "How long does charging take with the fast charger?",
+  "expected": {
+   "expected_docs": [
+    "battery-care.md"
+   ],
+   "must_contain": [
+    "2.5",
+    "2,5",
+    "two and a half"
+   ],
+   "reference": "About 2.5 hours with the fast charger."
+  }
+ },
+ {
+  "id": "q16",
+  "input": "My display shows E12. How do I fix it?",
+  "expected": {
+   "expected_docs": [
+    "service-and-maintenance.md"
+   ],
+   "must_contain": [
+    "10 seconds"
+   ],
+   "reference": "E12 is a communication error: hold the power button for 10 seconds, then switch on again."
+  }
+ },
+ {
+  "id": "q18",
+  "input": "What do I pay if my subscription bike gets stolen?",
+  "expected": {
+   "expected_docs": [
+    "subscription.md"
+   ],
+   "must_contain": [
+    "150"
+   ],
+   "reference": "You pay an excess (deductible) of €150 and receive a replacement bike within 10 business days."
+  }
+ },
+ {
+  "id": "q21",
+  "input": "Who is the CEO of Voltera?",
+  "expected": {
+   "unanswerable": true
+  }
+ },
+ {
+  "id": "q22",
+  "input": "How much does the Voltera Road R5 cost?",
+  "expected": {
+   "unanswerable": true
+  }
+ }
+]

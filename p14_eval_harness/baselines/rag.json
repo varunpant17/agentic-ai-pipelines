@@ -1,0 +1,185 @@
+{
+  "suite": "rag",
+  "config": {
+    "k": 4,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "metrics": {
+    "pass_rate": 1.0,
+    "evaluators": {
+      "contains": "8/8",
+      "citations": "8/8",
+      "llm_judge": "8/8",
+      "refusal": "2/2"
+    },
+    "llm_calls_per_case": 1.0,
+    "tokens_per_case": 462,
+    "seconds_per_case": 1.04
+  },
+  "cases": {
+    "q01": {
+      "passed": true,
+      "answer": "You can return any Voltera bike within 30 days of delivery.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '30'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer states the correct return window of 30 days of delivery, matching the reference answer."
+        }
+      }
+    },
+    "q04": {
+      "passed": true,
+      "answer": "The frame is guaranteed for 10 years against manufacturing defects.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '10 years'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer matches the reference answer completely in stating that the frame is guaranteed for 10 years against manufacturing defects."
+        }
+      }
+    },
+    "q05": {
+      "passed": true,
+      "answer": "No, brake pads are not covered by the warranty because they are classified as wear parts that wear out with normal use.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found 'not'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer correctly states that brake pads are not covered by the warranty and provides the correct explanation that they are wear parts, matching the key facts of the reference answer."
+        }
+      }
+    },
+    "q07": {
+      "passed": true,
+      "answer": "The Voltera Fold F1 folding bike weighs 16 kg.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '16 kg'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer includes the correct weight of 16 kg and correctly identifies the bike as the Fold F1, with the addition of the brand name Voltera."
+        }
+      }
+    },
+    "q11": {
+      "passed": true,
+      "answer": "Every bike contains a large lithium-ion battery, which is classified as dangerous goods for air freight.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found 'lithium'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer matches the reference answer completely, stating the key fact that the bike has a large lithium-ion battery classified as dangerous goods for air freight."
+        }
+      }
+    },
+    "q14": {
+      "passed": true,
+      "answer": "Charging takes about 2.5 hours with the fast charger, which is sold separately for €149.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '2.5'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer states the correct duration of about 2.5 hours and adds extra correct detail, matching the key facts of the reference answer."
+        }
+      }
+    },
+    "q16": {
+      "passed": true,
+      "answer": "To fix error E12, restart the system by holding the power button for 10 seconds, then switch it on again.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '10 seconds'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer correctly identifies E12 as an error requiring a restart by holding the power button for 10 seconds and switching it on again, matching all key facts of the reference answer."
+        }
+      }
+    },
+    "q18": {
+      "passed": true,
+      "answer": "If a Flex bike is stolen, you must report it to the police, upload the police report in the app, and pay an excess (deductible) of €150.",
+      "scores": {
+        "contains": {
+          "passed": true,
+          "detail": "found '150'"
+        },
+        "citations": {
+          "passed": true,
+          "detail": ""
+        },
+        "llm_judge": {
+          "passed": true,
+          "detail": "correct: The answer includes the key fact of paying a €150 excess (deductible), although it adds extra details about reporting to the police. It covers the core financial question accurately."
+        }
+      }
+    },
+    "q21": {
+      "passed": true,
+      "answer": "I don't know based on the documents.",
+      "scores": {
+        "refusal": {
+          "passed": true,
+          "detail": ""
+        }
+      }
+    },
+    "q22": {
+      "passed": true,
+      "answer": "I don't know based on the documents.",
+      "scores": {
+        "refusal": {
+          "passed": true,
+          "detail": ""
+        }
+      }
+    }
+  }
+}
