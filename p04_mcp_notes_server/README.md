@@ -82,6 +82,11 @@ Because it speaks MCP, the server works in other hosts too, with no changes. Exa
   (`{"result": [...]}`); a tool returning a dict came back only as JSON *text*. `call_mcp_tool()` handles
   both, so the model always sees data.
 
+- **CI broke when MCP 2.0 came out.** `requirements.txt` said `mcp>=1.10`, so GitHub installed the new 2.x,
+  where `FastMCP` was renamed `MCPServer`. Locally 1.x was installed, so everything passed on this PC.
+  Fixed by pinning `mcp>=1.10,<2`. Lesson: give dependencies an upper bound (or a lock file), and check CI
+  after every push. Migrating to 2.x is a good exercise.
+
 ## Key ideas
 
 - **Discovery over imports.** The agent has no idea which tools exist until it asks. Swap the server and the
