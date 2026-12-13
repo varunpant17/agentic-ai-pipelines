@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Callable
 
 from common.config import ConfigError
+from common.llm import is_daily_quota
 
 
 def run(main: Callable[[], int | None]) -> None:
@@ -26,7 +27,7 @@ def run(main: Callable[[], int | None]) -> None:
         print("\nStopped.")
         code = 130
     except Exception as e:
-        if isinstance(e, openai.RateLimitError) and "PerDay" in str(e):
+        if isinstance(e, openai.RateLimitError) and is_daily_quota(e):
             print("\n❌ The free DAILY Gemini quota is used up: continue tomorrow (or use another model in .env)")
             raise SystemExit(1) from None
         for error_type, hint in hints:

@@ -16,7 +16,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 ICONS = {"question": "❓", "thought": "💭", "tool_call": "🔧", "tool_result": "📦", "answer": "✅",
-         "warning": "⚠️ ", "plan": "🗺️ ", "info": "ℹ️ ", "blocked": "🛑", "score": "📊"}
+         "warning": "⚠️ ", "plan": "🗺️ ", "info": "ℹ️ ", "blocked": "🛑", "score": "📊", "decision": "🔀"}
 
 
 class Tracer:

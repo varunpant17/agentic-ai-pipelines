@@ -170,12 +170,12 @@ def test_cli_hints_match_the_most_specific_error(capsys):
         assert expected in capsys.readouterr().out
 
 
-def _rate_limit_error(message):
+def _rate_limit_error(message, body_text=""):
     import httpx
     import openai
 
     request = httpx.Request("POST", "https://example.invalid")
-    return openai.RateLimitError(message, response=httpx.Response(429, request=request), body=None)
+    return openai.RateLimitError(message, response=httpx.Response(429, request=request, text=body_text), body=None)
 
 
 def test_per_minute_rate_limits_are_retried(monkeypatch):
@@ -213,3 +213,26 @@ def test_daily_quota_fails_fast(monkeypatch):
     with pytest.raises(openai.RateLimitError):
         client._with_rate_limit_retry(request)
     assert waits == []
+
+
+def test_hidden_thinking_tokens_are_counted():
+    from types import SimpleNamespace as NS
+    from common.llm import UsageTracker, LLMResponse, reasoning_tokens
+    # gemini-3.5-flash, measured: 47 prompt + 16 visible output tokens, total 450 -> 387 thinking tokens
+    assert reasoning_tokens(NS(prompt_tokens=47, completion_tokens=16, total_tokens=450)) == 387
+    assert reasoning_tokens(NS(prompt_tokens=47, completion_tokens=19, total_tokens=66)) == 0
+    assert reasoning_tokens(NS(prompt_tokens=1, completion_tokens=1, total_tokens=99,
+                               completion_tokens_details=NS(reasoning_tokens=5))) == 5
+    assert reasoning_tokens(None) == 0
+    usage = UsageTracker()
+    usage.add(LLMResponse(text="x", input_tokens=47, output_tokens=16, reasoning_tokens=387))
+    assert usage.reasoning_tokens == 387 and "+387 thinking" in usage.summary()
+    assert LLMResponse(output_tokens=16, reasoning_tokens=387).billed_output_tokens == 403
+
+
+def test_daily_quota_found_in_the_response_body():
+    """Real case: str(error) was only "Error code: 429"; the quota name was in the body."""
+    from common.llm import is_daily_quota
+    body = '{"error": {"details": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}'
+    assert is_daily_quota(_rate_limit_error("Error code: 429", body_text=body))
+    assert not is_daily_quota(_rate_limit_error("Error code: 429", body_text='{"quotaId": "PerMinute"}'))

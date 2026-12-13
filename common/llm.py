@@ -50,7 +50,15 @@ class LLMResponse:
     tool_calls: list[ToolCall] = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0
+    # Hidden "thinking" tokens. Thinking models (e.g. gemini-3.5-flash) reason before answering; those
+    # tokens are NOT in completion_tokens but ARE billed as output. Found in project 15: 16 visible
+    # output tokens, ~390 hidden ones.
+    reasoning_tokens: int = 0
     latency_s: float = 0.0
+
+    @property
+    def billed_output_tokens(self) -> int:
+        return self.output_tokens + self.reasoning_tokens
 
     def as_message(self) -> dict:
         """The assistant message to append to the conversation history.
@@ -80,16 +88,19 @@ class UsageTracker:
     calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    reasoning_tokens: int = 0
     latency_s: float = 0.0
 
     def add(self, r: LLMResponse) -> None:
         self.calls += 1
         self.input_tokens += r.input_tokens
         self.output_tokens += r.output_tokens
+        self.reasoning_tokens += r.reasoning_tokens
         self.latency_s += r.latency_s
 
     def summary(self) -> str:
-        return (f"{self.calls} LLM calls | tokens in/out {self.input_tokens}/{self.output_tokens} "
+        thinking = f" (+{self.reasoning_tokens} thinking)" if self.reasoning_tokens else ""
+        return (f"{self.calls} LLM calls | tokens in/out {self.input_tokens}/{self.output_tokens}{thinking} "
                 f"| {self.latency_s:.1f}s waiting for the model")
 
 
@@ -134,6 +145,7 @@ class GeminiLLM:
                         for c in (msg.tool_calls or [])],
             input_tokens=getattr(resp.usage, "prompt_tokens", 0) or 0,
             output_tokens=getattr(resp.usage, "completion_tokens", 0) or 0,
+            reasoning_tokens=reasoning_tokens(resp.usage),
             latency_s=time.perf_counter() - started,
         )
         self.usage.add(result)
@@ -152,7 +164,7 @@ class GeminiLLM:
             try:
                 return request()
             except RateLimitError as e:
-                if "PerDay" in str(e) or attempt == RATE_LIMIT_RETRIES:
+                if is_daily_quota(e) or attempt == RATE_LIMIT_RETRIES:
                     raise
                 delay = min(RATE_LIMIT_MAX_WAIT_S, RATE_LIMIT_BASE_WAIT_S * 2 ** attempt)
                 delay = delay / 2 + random.uniform(0, delay / 2)       # jitter: callers don't retry in sync
@@ -216,6 +228,26 @@ def fake_tool_call(name: str, *, call_id: str | None = None, thought: str | None
 
 
 # --------------------------------------------------------------------------- helpers
+def is_daily_quota(error: Exception) -> bool:
+    """True for a DAILY quota error (waiting a minute won't help). The quota name is in the response BODY:
+    for some errors str(error) is only "Error code: 429", so checking the message alone missed it
+    (found in project 15, where the big model allows only 20 requests per day)."""
+    response = getattr(error, "response", None)
+    text = f"{error} {getattr(error, 'body', '')} {getattr(response, 'text', '') if response is not None else ''}"
+    return "PerDay" in text
+def reasoning_tokens(usage) -> int:
+    """Thinking tokens of one response. Gemini's OpenAI endpoint does not report them separately, but its
+    total_tokens includes them: thinking = total - prompt - completion. Prefer the explicit field if present."""
+    if usage is None:
+        return 0
+    details = getattr(usage, "completion_tokens_details", None)
+    explicit = getattr(details, "reasoning_tokens", None) if details else None
+    if explicit:
+        return explicit
+    total, prompt, completion = (getattr(usage, f, 0) or 0 for f in ("total_tokens", "prompt_tokens", "completion_tokens"))
+    return max(0, total - prompt - completion)
+
+
 def normalize(vectors: np.ndarray) -> np.ndarray:
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     return vectors / np.where(norms == 0, 1, norms)
