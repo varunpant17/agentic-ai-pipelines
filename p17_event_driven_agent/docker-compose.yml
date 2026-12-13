@@ -1,0 +1,20 @@
+# A single-node Kafka (KRaft mode, no ZooKeeper) for project 17. Needs Docker Desktop.
+#   docker compose -f p17_event_driven_agent/docker-compose.yml up -d
+#   pip install confluent-kafka
+#   python -m p17_event_driven_agent --kafka localhost:9092
+#   docker compose -f p17_event_driven_agent/docker-compose.yml down
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports:
+      - "127.0.0.1:9092:9092"   # only reachable from this laptop, not from the network
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
