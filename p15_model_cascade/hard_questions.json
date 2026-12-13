@@ -1,0 +1,14 @@
+[
+  {"id": "h01", "question": "I rode my new City C3 for 40 km and want to return it. How much is the restocking fee in euros?", "expected_docs": ["returns-policy.md", "product-lineup.md"], "answer_contains": ["219"], "answer_not_contains": []},
+  {"id": "h02", "question": "How much do I pay in total for the minimum term of a Trail T7 subscription?", "expected_docs": ["subscription.md"], "answer_contains": ["357"], "answer_not_contains": []},
+  {"id": "h03", "question": "I rode a Cargo K2 on the Flex subscription for exactly 12 months and now want to buy it. How much of my monthly fees is credited towards the price?", "expected_docs": ["subscription.md"], "answer_contains": ["834"], "answer_not_contains": []},
+  {"id": "h04", "question": "What is the cheapest Voltera bike that is also sold as a Class 3 version in the US?", "expected_docs": ["product-lineup.md"], "answer_contains": ["C3"], "answer_not_contains": ["K2 is the cheapest"]},
+  {"id": "h05", "question": "Which is the cheapest Voltera bike with a battery of at least 500 Wh?", "expected_docs": ["product-lineup.md"], "answer_contains": ["C3"], "answer_not_contains": []},
+  {"id": "h06", "question": "I order a Fold F1 to Germany with express delivery. What do I pay for delivery in total?", "expected_docs": ["shipping.md", "product-lineup.md"], "answer_contains": ["59"], "answer_not_contains": ["98"]},
+  {"id": "h07", "question": "My battery is 18 months old, has done 900 full charge cycles and its capacity is now 65%. Will you replace it for free under the warranty?", "expected_docs": ["warranty.md"], "answer_contains": ["800"], "answer_not_contains": []},
+  {"id": "h08", "question": "I bought a helmet in the clearance sale 5 days ago and never used it. Can I return it?", "expected_docs": ["returns-policy.md"], "answer_contains": ["final sale", "cannot", "can't", "can not", "not be returned"], "answer_not_contains": ["within 14 days, you can", "yes, you can"]},
+  {"id": "h09", "question": "My first service was done at 500 km. At what odometer reading is my next service recommended?", "expected_docs": ["service-and-maintenance.md"], "answer_contains": ["2,500", "2500", "2.500"], "answer_not_contains": []},
+  {"id": "h10", "question": "My bike shows 120 km on the odometer and I received it 10 days ago. Can I still return it, and if not, what still protects me?", "expected_docs": ["returns-policy.md"], "answer_contains": ["warranty"], "answer_not_contains": []},
+  {"id": "h11", "question": "I started a Flex subscription 2 months ago. Can I cancel it today?", "expected_docs": ["subscription.md"], "answer_contains": ["3 months", "three months", "minimum term"], "answer_not_contains": []},
+  {"id": "h12", "question": "Does Voltera offer a student discount?", "expected_docs": [], "answer_contains": [], "answer_not_contains": []}
+]
