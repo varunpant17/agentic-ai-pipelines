@@ -1,9 +1,11 @@
 # Agentic AI Pipelines
 
-15 small, tested projects that build agentic AI from first principles, **in learning order**.
+17 small, tested projects that build agentic AI from first principles, **in learning order**.
 Each project teaches one concept, runs in a few minutes, and has offline tests.
 
 **New here? Read [GUIDE.md](GUIDE.md)**: every project in one page: what it does, how to run it, what could come next.
+What's left to do and future ideas: [TODO.md](TODO.md).
+All 17 projects on one illustrated page (incl. Docker, Kafka, Playwright): open [docs/projects-overview.html](docs/projects-overview.html) in a browser.
 
 Every project uses the same small toolkit in [`common/`](common/), so each folder contains only its own idea.
 
@@ -33,6 +35,9 @@ Read and run them in this order: each one builds on the previous ones.
 | 13 | [`p13_guardrails`](p13_guardrails/) | Input/tool/output guardrails, approval gate, red-team test set | 01, 02 |
 | 14 | [`p14_eval_harness`](p14_eval_harness/) | Golden tasks, success rate, trajectory checks, LLM-as-judge, regressions | 02, 03 |
 | 15 | [`p15_model_cascade`](p15_model_cascade/) | Small model first, escalate hard questions: cost vs accuracy | 14 |
+| **Agents in the real world** ||||
+| 16 | [`p16_web_browsing_agent`](p16_web_browsing_agent/) | A browser as the action space: page views, guarded clicks, grounded prices | 02, 13 |
+| 17 | [`p17_event_driven_agent`](p17_event_driven_agent/) | Agents as event consumers: partitions, idempotency, dead letters, rules + LLM | 13, 15 |
 
 ## Setup (once)
 

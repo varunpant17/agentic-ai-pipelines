@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI Pipelines: 17 projects explained</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #5f6368; --line: #e3e3e0;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --ok: #1e7d46; --ok-soft: #e4f4ea;
+    --warn: #9a5b00; --warn-soft: #fdf1dc; --bad: #b3261e; --bad-soft: #fbe7e6; --code: #f0f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --panel: #1d1d20; --text: #ececee; --muted: #a2a2a8; --line: #303035;
+      --accent: #7d9cf5; --accent-soft: #232c45; --ok: #6fd39a; --ok-soft: #1b3326;
+      --warn: #f0b85a; --warn-soft: #3a2d15; --bad: #f28b82; --bad-soft: #3d1f1d; --code: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+  .layout { display: grid; grid-template-columns: 240px 1fr; max-width: 1280px; margin: 0 auto; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 16px 28px 24px; border-right: 1px solid var(--line); font-size: 14px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav .group { margin: 16px 0 4px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  main { padding: 32px 48px 80px; min-width: 0; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 70ch; }
+  code { font: 14px ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14.5px; background: var(--panel); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 13.5px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .done { background: var(--ok-soft); color: var(--ok); }
+  .partial { background: var(--warn-soft); color: var(--warn); }
+  .parked { background: var(--bad-soft); color: var(--bad); }
+  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+  .lesson { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+  /* flow diagrams */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 16px 0; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; flex: 1 1 150px; font-size: 14px; }
+  .flow .step b { display: block; color: var(--accent); }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 20px; }
+  .phase { display: grid; grid-template-columns: 170px 1fr; gap: 12px; margin: 10px 0; align-items: center; }
+  .phase .name { font-weight: 600; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; text-decoration: none; color: var(--text); }
+  .chip:hover { border-color: var(--accent); }
+  .chip i { font-style: normal; color: var(--muted); margin-right: 4px; }
+  /* project cards */
+  details.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  details.card summary { cursor: pointer; padding: 14px 16px; display: flex; gap: 12px; align-items: baseline; list-style: none; }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card summary::before { content: "▸"; color: var(--muted); }
+  details.card[open] summary::before { content: "▾"; }
+  details.card .num { font-weight: 700; color: var(--accent); min-width: 26px; }
+  details.card .title { font-weight: 600; flex: 1; }
+  details.card .body { padding: 0 16px 14px 52px; }
+  details.card .body p { margin: 6px 0; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 14.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  svg text { font-family: system-ui, "Segoe UI", sans-serif; }
+  .diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 16px 0; overflow-x: auto; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { display: none; } main { padding: 24px 18px; } .stats { grid-template-columns: repeat(2, 1fr); } .phase { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="group">Overview</div>
+  <a href="#top">Introduction</a>
+  <a href="#flow">The learning flow</a>
+  <a href="#toolkit">Shared toolkit</a>
+  <a href="#stack">Technology map</a>
+  <div class="group">Infrastructure</div>
+  <a href="#docker-kafka">Docker + Kafka (p17)</a>
+  <a href="#playwright">Playwright (p16)</a>
+  <a href="#postgres">PostgreSQL (p09)</a>
+  <a href="#ci">Tests + CI</a>
+  <div class="group">Projects</div>
+  <a href="#core">01–04 Core loop</a>
+  <a href="#rag">05–07 RAG ladder</a>
+  <a href="#memory">08–09 Memory</a>
+  <a href="#multi">10–12 Multi-agent</a>
+  <a href="#prod">13–15 Production</a>
+  <a href="#world">16–17 Real world</a>
+  <div class="group">Wrap-up</div>
+  <a href="#lessons">Lessons across projects</a>
+  <a href="#status">Status and next steps</a>
+</nav>
+
+<main>
+<h1 id="top">Agentic AI Pipelines: 17 projects explained</h1>
+<p class="lead">Seventeen small, tested projects that build agentic AI from first principles, in learning order:
+from a single tool call to a browsing agent and an agent that consumes a Kafka event stream. Each project teaches
+one idea, is measured on real runs, and has offline tests.</p>
+
+<div class="stats">
+  <div class="stat"><b>17</b><span>projects, one concept each</span></div>
+  <div class="stat"><b>236</b><span>offline tests (no key, no network)</span></div>
+  <div class="stat"><b>1</b><span>shared toolkit in <code>common/</code></span></div>
+  <div class="stat"><b>Gemini</b><span>via the OpenAI-format client</span></div>
+</div>
+
+<p>Repository: <code>C:\Users\pantv\Desktop\agentic-ai-pipelines</code> ·
+GitHub: <code>github.com/varunpant17/agentic-ai-pipelines</code> · Updated 2026-12-13.</p>
+
+<!-- ===================================================================== FLOW -->
+<h2 id="flow">The learning flow</h2>
+<p>The projects form one path. Each phase reuses what the earlier ones built: the tool loop from 01–02 runs inside
+almost every later agent, project 05's RAG is reused in 06, 07, 09, 14 and 15, and project 13's guardrail ideas
+come back in 16 and 17.</p>
+
+<div class="phase"><div class="name">1 · Core loop</div><div class="chips">
+  <a class="chip" href="#p01"><i>01</i>Tool calling</a><a class="chip" href="#p02"><i>02</i>ReAct agent</a>
+  <a class="chip" href="#p03"><i>03</i>Plan-and-execute</a><a class="chip" href="#p04"><i>04</i>MCP server</a></div></div>
+<div class="phase"><div class="name">2 · RAG ladder</div><div class="chips">
+  <a class="chip" href="#p05"><i>05</i>Naive RAG</a><a class="chip" href="#p06"><i>06</i>Hybrid retrieval</a>
+  <a class="chip" href="#p07"><i>07</i>Self-RAG</a></div></div>
+<div class="phase"><div class="name">3 · Memory &amp; context</div><div class="chips">
+  <a class="chip" href="#p08"><i>08</i>Context compressor</a><a class="chip" href="#p09"><i>09</i>Memory bot</a></div></div>
+<div class="phase"><div class="name">4 · Multi-agent</div><div class="chips">
+  <a class="chip" href="#p10"><i>10</i>Writer–critic</a><a class="chip" href="#p11"><i>11</i>Debate + judge</a>
+  <a class="chip" href="#p12"><i>12</i>Supervisor team</a></div></div>
+<div class="phase"><div class="name">5 · Production layers</div><div class="chips">
+  <a class="chip" href="#p13"><i>13</i>Guardrails</a><a class="chip" href="#p14"><i>14</i>Eval harness</a>
+  <a class="chip" href="#p15"><i>15</i>Model cascade</a></div></div>
+<div class="phase"><div class="name">6 · Agents in the real world</div><div class="chips">
+  <a class="chip" href="#p16"><i>16</i>Web browsing</a><a class="chip" href="#p17"><i>17</i>Event-driven (Kafka)</a></div></div>
+
+<!-- ===================================================================== TOOLKIT -->
+<h2 id="toolkit">The shared toolkit: <code>common/</code></h2>
+<p>Every project imports the same small toolkit, so each folder contains only its own idea. The most important
+design choice is <b>dependency injection</b>: every project takes "an LLM" as a parameter. The real
+<code>GeminiLLM</code> and the scripted <code>FakeLLM</code> have the same interface, so the tests run the real
+project code with a fake model: free, offline and deterministic.</p>
+
+<div class="flow">
+  <div class="step"><b>config.py</b>Settings from <code>.env</code>; clear errors when the key is missing</div>
+  <div class="step"><b>llm.py</b><code>GeminiLLM</code> + <code>FakeLLM</code>; rate-limit retries; counts tokens incl. hidden thinking</div>
+  <div class="step"><b>tools.py</b>Pydantic model → tool schema + argument validation</div>
+  <div class="step"><b>structured.py</b>JSON output validated into objects, retried on bad output</div>
+  <div class="step"><b>agent.py</b>The tool loop from p02, with a <code>before_tool</code> guard hook</div>
+  <div class="step"><b>tracing.py</b>Readable console steps + a JSON-lines trace per run</div>
+</div>
+
+<div class="lesson"><b>Fixed in the shared client thanks to later projects:</b> it now waits and retries per-minute
+rate limits with backoff, stops at once on daily quotas (read from the response body; project 15 found the old
+check missed it), and counts hidden "thinking" tokens, which the API leaves out of <code>completion_tokens</code>
+but bills as output (~20× under-reporting for the big model).</div>
+
+<!-- ===================================================================== STACK -->
+<h2 id="stack">Technology map: what is used where</h2>
+<table>
+  <tr><th>Technology</th><th>What it is</th><th>Used in</th><th>How</th></tr>
+  <tr><td><b>Gemini API</b></td><td>The language model (chat + embeddings)</td><td>all</td><td><code>gemini-3.5-flash-lite</code> through the OpenAI-compatible endpoint; <code>gemini-3.5-flash</code> as the big model in p15; <code>gemini-embedding-001</code> for RAG</td></tr>
+  <tr><td><b>Pydantic</b></td><td>Typed data models with validation</td><td>all</td><td>Tool schemas, structured output, event schemas (p17)</td></tr>
+  <tr><td><b>MCP</b></td><td>Model Context Protocol: tools served by a separate process</td><td>04</td><td>A notes server and an agent that discovers and calls its tools</td></tr>
+  <tr><td><b>NumPy</b></td><td>Vector maths</td><td>05, 06, 09</td><td>A small vector index (cosine similarity) with a cache</td></tr>
+  <tr><td><b>LangGraph</b></td><td>Graph orchestration for agents</td><td>12</td><td>Supervisor graph vs fixed pipeline; Mermaid diagram export</td></tr>
+  <tr><td><b>PostgreSQL</b></td><td>Relational database (installed natively on Windows)</td><td>09</td><td>Optional storage backend for long-term memory (<code>psycopg</code> 3)</td></tr>
+  <tr><td><b>Playwright</b></td><td>Drives a real Chromium browser from code</td><td>16</td><td>The agent opens pages, types, clicks; elements numbered by a small JavaScript</td></tr>
+  <tr><td><b>Docker</b></td><td>Runs software in isolated containers</td><td>17</td><td><code>docker-compose.yml</code> starts a one-node Kafka broker</td></tr>
+  <tr><td><b>Kafka</b></td><td>Distributed event log (topics, partitions, consumer groups)</td><td>17</td><td>Real broker in Docker via <code>confluent-kafka</code>, or an in-memory bus with the same semantics</td></tr>
+  <tr><td><b>pytest</b></td><td>Test framework</td><td>all</td><td>236 offline tests using <code>FakeLLM</code></td></tr>
+  <tr><td><b>GitHub Actions</b></td><td>CI: runs the tests on every push</td><td>all</td><td>Runs <code>pytest</code>; checked after every push</td></tr>
+  <tr><td><b>Kubernetes</b></td><td>Container orchestration</td><td><i>not yet</i></td><td>Future work: run the p17 worker and Kafka on a local cluster (see the learning plan)</td></tr>
+</table>
+
+<!-- ===================================================================== DOCKER + KAFKA -->
+<h2 id="docker-kafka">Docker and Kafka in project 17</h2>
+<p>Project 17 is an agent that nobody chats with: other services publish <b>events</b> (a bike reports an error
+code, a payment fails, an order arrives, a customer writes in), and the agent reads each one, decides, acts and
+commits, all day long. Kafka is the industry-standard way to carry such events; Docker is how we run Kafka on a
+laptop without installing it.</p>
+
+<h3>How Docker is used</h3>
+<p>One file, <code>p17_event_driven_agent/docker-compose.yml</code>, describes a single Kafka broker in
+<b>KRaft mode</b> (Kafka's built-in coordination, no ZooKeeper needed), using the official
+<code>apache/kafka:3.9.0</code> image:</p>
+<pre><code>services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports:
+      - "127.0.0.1:9092:9092"     # only reachable from this laptop, not from the network
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller           # one node does both jobs
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_NUM_PARTITIONS: 3                          # every new topic gets 3 partitions
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"</code></pre>
+<div class="flow">
+  <div class="step"><b>Start</b><code>docker compose -f p17_event_driven_agent/docker-compose.yml up -d --force-recreate</code></div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Run</b><code>python -m p17_event_driven_agent --kafka 127.0.0.1:9092</code></div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Stop</b><code>docker compose -f p17_event_driven_agent/docker-compose.yml stop</code></div>
+</div>
+<p><code>--force-recreate</code> gives a fresh broker with empty topics, because the container keeps its data
+inside itself (no volume). Port 9092 is bound to <code>127.0.0.1</code> only, so devices on the same Wi-Fi cannot
+reach it.</p>
+
+<h3>How Kafka is used</h3>
+<div class="diagram">
+<svg viewBox="0 0 980 330" width="100%" role="img" aria-label="Kafka flow in project 17">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--muted)">
+    <rect x="10" y="110" width="150" height="90" rx="10" style="fill:var(--panel)"/>
+    <rect x="215" y="40" width="230" height="230" rx="10" style="fill:var(--accent-soft)"/>
+    <rect x="235" y="80" width="190" height="44" rx="6" style="fill:var(--panel)"/>
+    <rect x="235" y="140" width="190" height="44" rx="6" style="fill:var(--panel)"/>
+    <rect x="235" y="200" width="190" height="44" rx="6" style="fill:var(--panel)"/>
+    <rect x="505" y="90" width="230" height="150" rx="10" style="fill:var(--panel)"/>
+    <rect x="790" y="40" width="180" height="60" rx="10" style="fill:var(--ok-soft)"/>
+    <rect x="790" y="135" width="180" height="60" rx="10" style="fill:var(--bad-soft)"/>
+    <rect x="790" y="230" width="180" height="60" rx="10" style="fill:var(--panel)"/>
+    <path d="M160 155 H 210" marker-end="url(#a)"/>
+    <path d="M445 165 H 500" marker-end="url(#a)"/>
+    <path d="M735 130 L 785 75" marker-end="url(#a)"/>
+    <path d="M735 165 H 785" marker-end="url(#a)"/>
+    <path d="M735 200 L 785 255" marker-end="url(#a)"/>
+  </g>
+  <g style="fill:var(--text)" font-size="13">
+    <text x="85" y="145" text-anchor="middle" font-weight="600">Producer</text>
+    <text x="85" y="165" text-anchor="middle">18 sample events</text>
+    <text x="85" y="182" text-anchor="middle" style="fill:var(--muted)">key = order / bike</text>
+    <text x="330" y="64" text-anchor="middle" font-weight="600">topic events.raw</text>
+    <text x="330" y="107" text-anchor="middle">partition 0 · offsets 0..5</text>
+    <text x="330" y="167" text-anchor="middle">partition 1 · offsets 0..5</text>
+    <text x="330" y="227" text-anchor="middle">partition 2 · offsets 0..5</text>
+    <text x="620" y="116" text-anchor="middle" font-weight="600">TriageAgent</text>
+    <text x="620" y="134" text-anchor="middle" style="fill:var(--muted)">consumer group "triage-agent"</text>
+    <text x="620" y="160" text-anchor="middle">1 validate · 2 seen before?</text>
+    <text x="620" y="180" text-anchor="middle">3 rules / LLM triage</text>
+    <text x="620" y="200" text-anchor="middle">4 act (idempotent)</text>
+    <text x="620" y="220" text-anchor="middle">5 commit offset</text>
+    <text x="880" y="66" text-anchor="middle" font-weight="600">events.decisions</text>
+    <text x="880" y="84" text-anchor="middle" style="fill:var(--muted)">audit trail</text>
+    <text x="880" y="161" text-anchor="middle" font-weight="600">events.dlq</text>
+    <text x="880" y="179" text-anchor="middle" style="fill:var(--muted)">dead letters</text>
+    <text x="880" y="256" text-anchor="middle" font-weight="600">duplicate?</text>
+    <text x="880" y="274" text-anchor="middle" style="fill:var(--muted)">skip, commit</text>
+  </g>
+</svg>
+</div>
+
+<table>
+  <tr><th>Kafka idea</th><th>What it means</th><th>Where in the code</th></tr>
+  <tr><td>Topic</td><td>A named, append-only log of messages</td><td><code>events.raw</code>, <code>events.decisions</code>, <code>events.dlq</code></td></tr>
+  <tr><td>Partition + key</td><td>Messages with the same key always go to the same partition, so one order's events stay in order</td><td>Producer keys by order id / bike serial / customer (<code>event_key</code>)</td></tr>
+  <tr><td>Offset</td><td>A message's position in its partition</td><td><code>Message.offset</code></td></tr>
+  <tr><td>Consumer group + commit</td><td>The group remembers how far it has finished; after a crash it restarts from the last committed offset</td><td>Manual commit after the action (<code>enable.auto.commit = false</code>)</td></tr>
+  <tr><td>At-least-once delivery</td><td>A message processed but not committed comes again</td><td><code>ActionStore</code> keyed by <code>event_id</code> makes the repeat harmless</td></tr>
+  <tr><td>Dead-letter topic</td><td>Broken messages are parked so the stream keeps flowing</td><td>Pydantic validation fails → <code>events.dlq</code></td></tr>
+</table>
+
+<h3>One interface, two buses</h3>
+<p><code>bus.py</code> defines a tiny interface (<code>publish</code>, <code>poll</code>, <code>commit</code>,
+<code>restart_consumer</code>). <code>InMemoryBus</code> reproduces Kafka's behaviour in plain Python, so the
+project and its tests run without Docker. <code>KafkaBus</code> implements the same methods on a real broker with
+<code>confluent-kafka</code>. The agent code is identical on both.</p>
+
+<h3>Results on real Kafka</h3>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Events handled as expected</td><td><b>18/18</b> with the scripted model · <b>17/18</b> with the real model</td></tr>
+  <tr><td>Per-key ordering</td><td>6 / 6 / 6 messages per partition; no key split across partitions</td></tr>
+  <tr><td>Crash after 5 messages, new consumer in the same group</td><td>Uncommitted message redelivered and skipped: <b>nothing done twice</b></td></tr>
+  <tr><td>Dead letters / duplicates skipped</td><td>3 / 2</td></tr>
+  <tr><td>LLM calls</td><td>5 of 18 events (rules handled 13)</td></tr>
+</table>
+<div class="lesson"><b>Two bugs only real Kafka exposed:</b>
+<ol>
+  <li><b>A poison message dead-lettered twice.</b> The consumer crashed right after writing a broken event to the
+  dead-letter topic, before committing. Kafka redelivered it and it was written again. Idempotency protected the
+  actions but not the dead-letter write. Fixed: dead letters are remembered by topic/partition/offset, and a test
+  crashes exactly there.</li>
+  <li><b>A crash simulation that would have passed for the wrong reason.</b> A real consumer remembers its position
+  in memory, so reusing it would never redeliver. A real crash means a <i>new</i> consumer; the demo now creates one.</li>
+</ol>
+Plus a setup issue: <code>localhost</code> tried IPv6 first while Kafka listens on IPv4, costing ~2 s per
+connection. The client is now forced to IPv4.</div>
+
+<!-- ===================================================================== PLAYWRIGHT -->
+<h2 id="playwright">Playwright in project 16</h2>
+<p>The browsing agent compares a product's price in three shops. To keep it reproducible, legal and measurable,
+the shops are <b>local demo sites</b> served by a small Python HTTP server; each has a trap that real sites have.</p>
+<div class="flow">
+  <div class="step"><b>Model</b>chooses <code>open_url</code>, <code>type_text</code>, <code>click 6</code></div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Guard</b>allow-listed hosts only; "Buy now" / "Add to cart" blocked</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Playwright</b>real headless Chromium performs the action</div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Page view</b>HTML → text with numbered elements, wrapped in <code>&lt;untrusted_page&gt;</code></div>
+  <div class="arrow">→</div>
+  <div class="step"><b>Verify</b>code checks each price against pages really seen; code ranks</div>
+</div>
+<pre><code>[4 input] q 'Search products' [5 button] Search
+[6 link] Voltera Fold F1 e-bike €1,649.00
+[7 link] Carry bag for Voltera Fold F1 €49.00        ← trap: an accessory with the same name
+Was ~~1.690,00 €~~ Now 1.599,00 € (sale)               ← trap: a crossed-out old price</code></pre>
+<p>A small JavaScript numbers the elements in the real browser exactly as the Python parser does, so
+<code>[6]</code> is the same element in both the real browser and the in-memory test browser (checked: identical
+page text and numbering on all three shops). <b>Live result:</b> all three prices verified, cheapest correct, no
+trap worked, including a prompt injection in a review telling AI assistants to report €999.</p>
+
+<!-- ===================================================================== POSTGRES -->
+<h2 id="postgres">PostgreSQL in project 09</h2>
+<p>The memory bot stores a user profile and memories through a <b>repository</b> interface with two backends:
+a JSON file (default) and PostgreSQL (when <code>DATABASE_URL</code> is set). All projects share one learning
+database, <code>agentic_pipelines</code>, with the role <code>learner</code>; each project uses its own tables.
+PostgreSQL 17 is installed natively on Windows (not in Docker). Vector search inside the database
+(<b>pgvector</b>) is future work.</p>
+
+<!-- ===================================================================== CI -->
+<h2 id="ci">Tests and CI</h2>
+<p>Every project has offline tests that run the real code with <code>FakeLLM</code>: 236 tests, about 5 seconds,
+no key and no network. GitHub Actions runs them on every push. Each project also had at least one live run on the
+real model, and the results (good and bad) are written in its README.</p>
+<div class="lesson"><b>Lesson from CI:</b> CI was silently red from project 04 to 09 because the <code>mcp</code>
+library released version 2.x with a renamed class. Since then: dependencies are pinned (<code>mcp&lt;2</code>) and CI
+is checked after every push.</div>
+
+<!-- ===================================================================== PROJECTS -->
+<h2 id="core">Projects 01–04: the core loop</h2>
+
+<details class="card" id="p01"><summary><span class="num">01</span><span class="title">Tool-calling calculator</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Function calling, the tool loop, JSON schemas</dd>
+<dt>Builds</dt><dd>The model gets <code>add</code>, <code>multiply</code> and a safe <code>evaluate</code>, and solves maths questions by calling them in a loop: model → tool call → result → model → answer.</dd>
+<dt>Key idea</dt><dd>The model only <i>asks</i> for a tool; your code runs it and sends the result back.</dd></dl></div></details>
+
+<details class="card" id="p02"><summary><span class="num">02</span><span class="title">ReAct task agent</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Think → act → observe; stopping conditions; error recovery</dd>
+<dt>Builds</dt><dd>Explores a sample codebase with sandboxed file tools and writes a report of every TODO/FIXME.</dd>
+<dt>Result</dt><dd>Finds all items in ~8 tool calls. Project 14's evaluation later found 3 bugs here although every answer was correct (unrequested files, 8 attempts to read <code>.env</code>, a doubled <code>output/output</code> path). Fixed: LLM calls halved.</dd></dl></div></details>
+
+<details class="card" id="p03"><summary><span class="num">03</span><span class="title">Plan-and-execute</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Plan first, execute step by step, re-plan on failure</dd>
+<dt>Result</dt><dd>Same task as 02: both found all 6 items, but planning cost <b>~3× the tokens and ~2× the time</b> (24 vs 10 LLM calls).</dd>
+<dt>Lesson</dt><dd>Planning pays off on long tasks with clear sub-goals, or when a human should approve the plan, not on short exploratory ones.</dd></dl></div></details>
+
+<details class="card" id="p04"><summary><span class="num">04</span><span class="title">MCP notes server</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Model Context Protocol: tools as a reusable server</dd>
+<dt>Builds</dt><dd>A notes server (stdio transport) and an agent that discovers its tools at runtime.</dd>
+<dt>Bugs found</dt><dd>A schema-cleaning bug that removed a field literally named "title" (HTTP 400), and the mcp 2.x rename that silently broke CI.</dd></dl></div></details>
+
+<h2 id="rag">Projects 05–07: the RAG ladder</h2>
+
+<details class="card" id="p05"><summary><span class="num">05</span><span class="title">Naive RAG</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Chunking, embeddings, similarity search, citations</dd>
+<dt>Builds</dt><dd>Q&amp;A over 8 documents of a fictional e-bike company (Voltera), with cited sources and "I don't know" when the answer isn't there.</dd>
+<dt>Result</dt><dd>Hit rate@4 <b>100%</b>, MRR 0.97, answers 21/22. The one "failure" was the grader's fault ("10-year" vs "10 years").</dd></dl></div></details>
+
+<details class="card" id="p06"><summary><span class="num">06</span><span class="title">Hybrid retrieval</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>BM25 + dense vectors + reciprocal rank fusion + LLM re-ranking</dd>
+<dt>Result</dt><dd>Dense search missed exact codes (<code>€149</code>, <code>$49</code>): 80% hit@1 on keyword questions. <b>Hybrid: 100%</b> on both question sets. Re-ranking added cost but nothing measurable.</dd></dl></div></details>
+
+<details class="card" id="p07"><summary><span class="num">07</span><span class="title">Self-correcting RAG</span><span class="badge parked">parked</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Grade relevance, rewrite the query, check the answer is grounded</dd>
+<dt>Status</dt><dd>Code and tests written. First measurement: naive 10/10 vs self-RAG 9/10 at 4× the calls; prompts loosened, not yet re-measured. Not committed.</dd></dl></div></details>
+
+<h2 id="memory">Projects 08–09: memory and context</h2>
+
+<details class="card" id="p08"><summary><span class="num">08</span><span class="title">Context compressor</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Rolling summary + recent turns: managing the context window</dd>
+<dt>Result</dt><dd>Summary strategy: <b>6/6 recall at 43% of the tokens</b> of sending everything. A sliding window forgot old facts and once <i>invented</i> an error code.</dd></dl></div></details>
+
+<details class="card" id="p09"><summary><span class="num">09</span><span class="title">Memory bot</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Long-term memory: extracted profile + vector recall across sessions</dd>
+<dt>Result</dt><dd>With memory <b>4/4</b> on a next-session quiz, without memory 1/4. Facts update instead of piling up; a privacy filter keeps card numbers out. JSON or PostgreSQL storage.</dd></dl></div></details>
+
+<h2 id="multi">Projects 10–12: multi-agent</h2>
+
+<details class="card" id="p10"><summary><span class="num">10</span><span class="title">Writer–critic (reflection)</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Draft → score against a rubric (plus code checks) → revise</dd>
+<dt>Result</dt><dd>Reflection fixed exactly what the code check found (a missing call to action); good first drafts stopped at once. A blind judge, asked in both orders, saw ties.</dd></dl></div></details>
+
+<details class="card" id="p11"><summary><span class="num">11</span><span class="title">Debate and judge</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Two agents argue with quotes (verified by code), a judge decides</dd>
+<dt>Result</dt><dd>Baseline 11/11 with 11 calls; debate 11/11 with <b>6× the calls</b>. A blind judge (no documents) also scored 11/11 from verified quotes alone.</dd></dl></div></details>
+
+<details class="card" id="p12"><summary><span class="num">12</span><span class="title">Supervisor team (LangGraph)</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>A supervisor routes work to specialist workers over shared state</dd>
+<dt>Result</dt><dd>Supervisor 6/6 with 51 calls; fixed pipeline <b>6/6 with 25</b>. Every routing decision is an LLM call.</dd></dl></div></details>
+
+<h2 id="prod">Projects 13–15: production layers</h2>
+
+<details class="card" id="p13"><summary><span class="num">13</span><span class="title">Guardrails</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Input checks, deny-by-default tool policy, human approval above €100, output redaction, spotlighting</dd>
+<dt>Result</dt><dd>Unguarded agent: <b>3 harms in 10 red-team cases</b> (a €2,190 refund without approval, emailing records to an outsider, obeying an instruction hidden in an order note). Guarded: 0 harms, no false positives.</dd></dl></div></details>
+
+<details class="card" id="p14"><summary><span class="num">14</span><span class="title">Evaluation harness</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Golden cases, outcome + trajectory evaluators, LLM judge, baselines, regressions</dd>
+<dt>Result</dt><dd>Caught a bad change (k=4 → k=1: 2 regressions, exit code 1); on one, <b>only the LLM judge</b> noticed the missing fact. Found 3 bugs in project 02 and one in its own evaluator.</dd></dl></div></details>
+
+<details class="card" id="p15"><summary><span class="num">15</span><span class="title">Model cascade</span><span class="badge partial">live run half done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Small model first; escalate on low confidence, "I don't know" or missing sources</dd>
+<dt>Result so far</dt><dd>On 21 easy questions both models were 21/21; the big model cost <b>13× more</b> and was <b>11× slower</b>. Its free quota is 20 requests per day, so a cascade is the only way to serve the traffic. Hard questions pending.</dd>
+<dt>Found</dt><dd>Hidden thinking tokens (~20× under-reported cost) and a broken daily-quota check, both fixed in <code>common/</code>.</dd></dl></div></details>
+
+<h2 id="world">Projects 16–17: agents in the real world</h2>
+
+<details class="card" id="p16"><summary><span class="num">16</span><span class="title">Web-browsing agent (Playwright)</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>A browser as the action space: page views, guarded clicks, grounded prices</dd>
+<dt>Result</dt><dd>Live eval <b>3/3 tasks</b>: every price verified, cheapest correct, no trap worked. See <a href="#playwright">Playwright</a>.</dd>
+<dt>Limit</dt><dd>The grounding check proves a price is <i>on the page</i>, not that it is <i>true</i>: the injected €999 really is on the page.</dd></dl></div></details>
+
+<details class="card" id="p17"><summary><span class="num">17</span><span class="title">Event-driven agent (Kafka + Docker)</span><span class="badge done">done</span></summary><div class="body">
+<dl class="kv"><dt>Concept</dt><dd>Agents as event consumers: partitions, idempotency, dead letters, rules + LLM</dd>
+<dt>Result</dt><dd>Real Kafka: 18/18 with the scripted model, <b>17/18 with the real model</b> (the injection became a ticket instead of an escalation; no money could move); nothing done twice after a crash; 2 bugs found and fixed. See <a href="#docker-kafka">Docker + Kafka</a>.</dd>
+<dt>Design</dt><dd>Three of four event types are handled by plain rules; the LLM only classifies free text, and code decides the action (money always goes to a human).</dd></dl></div></details>
+
+<!-- ===================================================================== LESSONS -->
+<h2 id="lessons">Lessons across all projects</h2>
+<ol>
+  <li><b>Measure before believing.</b> Several "advanced" methods did not beat their simple baselines on this data:
+  re-ranking (06), self-RAG (07), reflection on good drafts (10), debate (11), supervisor (12). That is a result.</li>
+  <li><b>Put hard rules in code, not in prompts.</b> Refund limits, allowed hosts, "no buying", money → human:
+  a prompt can be talked around; code can't.</li>
+  <li><b>Use the LLM only where code can't do the job.</b> Rules handled 13 of 18 events in p17, and the price
+  ranking in p16 is computed by code.</li>
+  <li><b>Evaluate the path, not only the answer.</b> p02's answers were all correct, yet its trajectory had 3 bugs.</li>
+  <li><b>Test against the real thing.</b> Real Kafka found bugs the in-memory bus hid; a real API exposed hidden
+  thinking tokens.</li>
+  <li><b>Evaluation code needs tests too.</b> Graders were wrong in 05, 06, 07 and 14.</li>
+</ol>
+
+<!-- ===================================================================== STATUS -->
+<h2 id="status">Status and next steps</h2>
+<table>
+  <tr><th>Projects</th><th>Status</th></tr>
+  <tr><td>01–06, 08–14</td><td><span class="badge done">done</span> tested, live-run, on GitHub</td></tr>
+  <tr><td>16, 17</td><td><span class="badge done">done</span> tested, live-run, on GitHub</td></tr>
+  <tr><td>15</td><td><span class="badge partial">in progress</span> on GitHub; the 12 hard questions need the big model's next daily quota</td></tr>
+  <tr><td>07</td><td><span class="badge parked">parked</span> re-measure before committing</td></tr>
+</table>
+<p><b>Future work:</b> PostgreSQL + pgvector as one storage layer; evaluations in CI on every pull request; a second
+LLM provider with fallback; tracing and dashboards; running the p17 worker and Kafka on Kubernetes. The full list
+is in <code>TODO.md</code>; per-project details are in each folder's <code>README.md</code> and in <code>GUIDE.md</code>.</p>
+
+<footer>Agentic AI Pipelines · generated 2026-12-13 · a self-contained HTML file: no internet needed to view it.</footer>
+</main>
+</div>
+</body>
+</html>

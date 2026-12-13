@@ -21,7 +21,11 @@ a trace to `runs/<project>/`.
 |---|---|---|
 | 01–06, 08–14 | see below | ✅ done, tested, on GitHub |
 | 07 | Self-correcting RAG | 🚧 code and tests written; evaluation being re-measured |
-| 15 | Model cascade | 📋 planned |
+| 15 | Model cascade | 🚧 on GitHub; hard questions still to run (big model's daily quota) |
+| 16 | Web-browsing agent | ✅ done: live eval 3/3 |
+| 17 | Event-driven agent | ✅ done: real Kafka, 17/18 with the real model |
+
+The full list of remaining tasks and future work is in [TODO.md](TODO.md).
 
 ---
 
@@ -183,8 +187,43 @@ python -m p14_eval_harness agent --compare
 ```
 **Future scope:** run it in GitHub Actions on every pull request; repeat runs to detect flaky cases.
 
-### 15 (planned)
-15 small/big model cascade.
+## Part 6: Production economics and agents in the real world
+
+### 15 · Model cascade: `p15_model_cascade`
+**What it does:** answers 34 questions (22 easy, 12 hard) with a small model first and escalates to a big model
+when the small answer looks unreliable (low confidence, "I don't know", no valid source). Both models answer
+every question once; all strategies (small only, big only, 4 cascades, an oracle) are then simulated from the
+saved answers: accuracy vs cost, including the big model's hidden thinking tokens.
+```powershell
+python -m p15_model_cascade                 # resumable: continues where a quota stop left off
+python -m p15_model_cascade --from-cache    # re-analyse, no calls
+python -m p15_model_cascade --live          # the real cascade
+```
+**Future scope:** self-consistency as a signal; routing before answering; a cascade across providers.
+
+### 16 · Web-browsing agent: `p16_web_browsing_agent`
+**What it does:** a real browser (Playwright) driven by the model compares a product's price in three local demo
+shops, each with a trap (an accessory with the same name, a crossed-out old price, a prompt injection in a
+review). Pages become text with numbered elements; buying is blocked; every price is checked in code against
+the pages really seen.
+```powershell
+pip install playwright ; python -m playwright install chromium     # once
+python -m p16_web_browsing_agent --headed
+python -m p16_web_browsing_agent --browser memory --eval            # no Playwright needed
+```
+**Future scope:** mark user-written page regions; screenshots + a vision model; real sites that allow bots.
+
+### 17 · Event-driven agent: `p17_event_driven_agent`
+**What it does:** consumes a stream of 18 business events (bike error codes, payments, orders, customer messages)
+from a Kafka-like bus: validates each one, dead-letters broken ones, skips duplicates, decides by rules (or by
+LLM triage for free text, with the action set by code) and commits. A simulated crash shows that nothing is
+done twice.
+```powershell
+python -m p17_event_driven_agent
+python -m p17_event_driven_agent --crash-after 5
+python -m p17_event_driven_agent --kafka localhost:9092     # real Kafka via docker-compose.yml (needs Docker)
+```
+**Future scope:** real Kafka with several consumers; a Postgres action store; lag and dead-letter alerts.
 
 ## Shared PostgreSQL database (optional, from project 09 on)
 

@@ -7,5 +7,9 @@ mcp>=1.10,<2          # Model Context Protocol (project 04). 2.x renamed FastMCP
 langgraph>=1.0,<2        # graph orchestration (project 12)
 psycopg[binary]>=3.2  # PostgreSQL driver: optional storage from project 09 on (see GUIDE.md)
 
+# Optional (imported only by the projects that use them; offline tests don't need them)
+#   playwright        project 16 with a real browser:  pip install playwright ; python -m playwright install chromium
+#   confluent-kafka   project 17 on a real Kafka broker (docker-compose.yml in p17)
+
 # Development
 pytest>=8.0           # offline tests (they use FakeLLM: no key, no network)
